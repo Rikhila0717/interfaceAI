@@ -1,11 +1,12 @@
 # CLI Contract
 
 Single Typer app (`cua`), Rich-rendered output. This is the primary operator-facing interface
-(spec FR-042). All commands write structured evidence (spec FR-032) regardless of outcome.
+(spec FR-042). All commands write structured evidence (spec FR-032) regardless of outcome
+[R5.1].
 
 ## `cua discover`
 
-Start a discovery run (spec User Story 1).
+Start a discovery run (spec User Story 1). [R1.1, R1.2, R1.3, R1.4, R1.5, N1]
 
 ```text
 cua discover --goal "look up member 12345 and read their current savings balance" \
@@ -32,7 +33,7 @@ cua discover --goal "look up member 12345 and read their current savings balance
 
 ## `cua capabilities list`
 
-Lists saved capabilities (FR-042).
+Lists saved capabilities (FR-042). [R2.7]
 
 ```text
 cua capabilities list [--name lookup-member-balance] [--all-versions]
@@ -50,7 +51,7 @@ cua capabilities show <name> [--version N]
 
 Renders the full artifact (steps, parameters, outputs, checkpoints, known outcomes, recovery
 policies) in a human-readable form — this is the "human reviewer can understand it" surface
-(FR-015, SC-008).
+(FR-015, SC-008). [R2.7]
 
 ## `cua capabilities approve`
 
@@ -59,6 +60,7 @@ cua capabilities approve <name> --version N [--note "reviewed by X"]
 ```
 
 The explicit human approval action (FR-048). Moves `review_state` from `draft` to `approved`.
+[R2.7]
 Refuses if the artifact contains a step with `human_confirmed_when_recorded=False` classified
 as risky/irreversible without an explicit `--force-unattended-risk-acknowledged` flag being
 absent (i.e., default behavior surfaces the risk rather than silently approving it).
@@ -66,6 +68,7 @@ absent (i.e., default behavior surfaces the risk rather than silently approving 
 ## `cua replay`
 
 Deterministic replay (spec User Story 2) — **no LLM call is reachable from this code path**.
+[R3.1, R3.2, R3.3, R3.4, R3.5, R3.6, R3.7, R3.8]
 
 ```text
 cua replay <name> [--version N] [--institution variant-b] \
@@ -86,7 +89,7 @@ cua serve-mock [--institution variant-a|variant-b] [--port 8000] [--fault no_suc
 
 Runs the mock legacy servicing console (FR-043–FR-047). `--fault` sets the initial
 fault-injection toggle; it can also be changed per-request via query parameter (see
-`contracts/mock-target-app.md`).
+`contracts/mock-target-app.md`). [R1.5, N2]
 
 ## `cua serve-console`
 
@@ -95,6 +98,7 @@ cua serve-console [--port 8100]
 ```
 
 Runs the operator console (FR-041, FR-048's approval UI, escalation resume/abort/fail).
+[R6.1, R6.2, R6.3, R6.4, R6.5, R6.6, R6.7]
 
 ## `cua evidence show`
 
@@ -103,4 +107,4 @@ cua evidence show <run-id> [--step N]
 ```
 
 Prints the structured log for a run and lists available screenshots/observation snapshots
-(FR-032); with `--step`, opens that step's screenshot.
+(FR-032); with `--step`, opens that step's screenshot. [R5.1, R5.2, D4, D5, D6, D7]

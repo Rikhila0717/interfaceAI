@@ -2,9 +2,10 @@
 
 The surface being automated (spec FR-043–FR-047), not part of the automation system's own API
 surface — documented here because discovery/replay code is written against its behavior.
+[R1.5, N2]
 
 ## Routes (per institution variant — `variant-a` and `variant-b` share routes, differ in
-templates/labels/layout per FR-046)
+templates/labels/layout per FR-046) [R7.2]
 
 - `GET /` — search page. Table-based layout, a top frameset with a nested content iframe,
   inline `onclick` handlers for the search button, no `data-testid` anywhere, form field names
@@ -27,7 +28,7 @@ Session-scoped toggle, settable two ways (both specified in the plan input):
   — not a database; this is test-fixture state, not artifact/evidence state).
 - CLI flag: `cua serve-mock --fault <name>` sets the default for all new sessions at startup.
 
-`<name>` is one of exactly the six required by FR-045:
+`<name>` is one of exactly the six required by FR-045: [R3.5, R3.6, R3.7]
 
 | Fault name | Effect |
 |---|---|
@@ -41,7 +42,7 @@ Session-scoped toggle, settable two ways (both specified in the plan input):
 `fault=none` (or omitting the parameter) restores normal behavior — this is the default so
 User Story 1's initial discovery run is not accidentally run against a faulted session.
 
-## No real data
+## No real data [N2]
 
 Seed data (`mock_target/data.py`) is a small in-memory fixture of synthetic member records —
 fabricated IDs, names, and balances, never sourced from real individuals or real institutions

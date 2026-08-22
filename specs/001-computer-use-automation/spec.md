@@ -439,6 +439,53 @@ the originally recorded flow.
 - **FR-047**: The mock console and any accompanying sample data MUST contain no real
   credentials and no real personal data.
 
+**Surface abstraction**
+
+- **FR-050**: System MUST perceive and act on the target application surface through a
+  single, narrow interface that is independent of the underlying surface technology, and
+  the recorded capability flow MUST be expressed entirely in terms of that interface —
+  never encoding assumptions specific to one rendering technology — so that the same flow
+  representation is designed to extend, without changing its shape, to other surface
+  types such as a legacy server-rendered web application or a native desktop application.
+  *(R7.1)*
+
+**Non-negotiable constraints**
+
+- **FR-051**: At least one discovery run exercised by this system MUST be a genuine
+  LLM-driven run against the live target application — not a scripted or hand-authored
+  substitute for the model's decisions — and the full evidence for that run (structured
+  log, screenshots, and observation snapshots) MUST be committed under `/evidence/` in
+  the repository. *(N1)*
+- **FR-052**: Beyond containing no real credentials or personal data (FR-047), if any
+  target application other than the shipped mock console is ever used, it MUST NOT
+  violate that target's terms of service; the shipped mock console satisfies this by
+  construction, since it is a self-contained fixture with no live third-party dependency.
+  *(N2)*
+- **FR-053**: Any component of this system that is deliberately mocked, stubbed, or
+  simplified relative to a full production capability MUST be an intentional, documented
+  decision — stating the reason and, where applicable, what a production replacement
+  would be — never an unstated or silent gap. *(N3)*
+
+**Deliverables**
+
+- **FR-054**: System MUST ship a `/README.md` documenting setup and configuration,
+  including any keys or configuration required (e.g., an LLM API key), and how to run
+  the system, or as much of it as possible, without any live external service. *(D1)*
+- **FR-055**: `/README.md` MUST include a demo path giving the exact commands to run a
+  discovery goal against the target application and then replay the resulting capability
+  artifact. *(D2)*
+- **FR-056**: System MUST ship a `/REPORT.md`, approximately one to three pages, using
+  exactly these seven headings, in this order, verbatim: Architecture; Artifact schema;
+  Determinism & error handling; Heterogeneity & multi-tenant; Escalation & handoff;
+  Safety; Cuts. *(D3)*
+- **FR-057**: `/evidence/` MUST contain at least one saved example capability artifact.
+  *(D4)*
+- **FR-058**: `/evidence/` MUST contain logs from at least one discovery run. *(D5)*
+- **FR-059**: `/evidence/` MUST contain logs from at least one replay run. *(D6)*
+- **FR-060**: `/evidence/` MUST contain logs from at least one replay run that hits an
+  error or exceptional state, showing how the system detects and reports it. *(D7)*
+- **FR-061**: This system MUST be delivered as a public git repository. *(D8)*
+
 ### Key Entities
 
 - **Capability Artifact**: The typed, versioned, reviewable record of a discovered flow —

@@ -1,7 +1,8 @@
 # Capability Artifact Contract
 
 The capability artifact is the contract between the discovery/replay system and any caller
-(human reviewer or calling AI agent) — spec FR-006, FR-015. This document describes its shape;
+(human reviewer or calling AI agent) — spec FR-006, FR-015 [R2.1, R2.2, R2.3, R2.4, R2.5, R2.6,
+R2.7, R2.8]. This document describes its shape;
 the authoritative, machine-checkable version is a JSON Schema generated from the `CapabilitySpec`
 Pydantic model (see `data-model.md`) at `src/cua/artifact/schema_export.py` and committed under
 `artifact/schema/capability.schema.json`. This markdown file must stay in sync with that schema
@@ -94,16 +95,18 @@ approved_by: null
 
 1. `input_parameters` and `outputs` are fully typed — a caller can validate its own arguments
    before invoking replay and knows the exact shape of what it gets back (FR-009, FR-010).
+   [R2.4, R2.5]
 2. `known_outcomes` are enumerable ahead of time — a caller can branch on `ReplayResult.code`
-   without having previously seen that outcome occur (FR-012, FR-024).
+   without having previously seen that outcome occur (FR-012, FR-024). [R2.6, R3.5]
 3. `review_state: approved` is the caller's signal that this artifact is safe to invoke
    unattended, including any risky/irreversible step it contains (FR-048, FR-030). A `draft`
-   artifact should not be invoked unattended in a production context.
+   artifact should not be invoked unattended in a production context. [R2.7, R4.3]
 4. No field in this document — and no field the generator ever emits — contains a secret value.
    Parameters marked `secret: true` are referenced only by name; their values are supplied at
    replay time and resolved from the environment, never written back into the artifact (FR-031).
+   [R4.4, N2]
 
-## Institution override shape
+## Institution override shape [R7.2]
 
 ```yaml
 applies_to_name: lookup-member-balance
