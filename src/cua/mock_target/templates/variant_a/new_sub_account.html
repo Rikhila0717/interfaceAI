@@ -1,0 +1,41 @@
+<html>
+<body bgcolor="#f0f0f0">
+<table border="1" cellpadding="6" width="100%"><tr><td>
+<b>Open New Sub-Account for {{ member.name }} (ID {{ member.member_id }})</b>
+</td></tr></table>
+
+<form name="subAccountForm" method="post" action="/members/{{ member.member_id }}/new-sub-account">
+<table border="0" cellpadding="4">
+<tr>
+  <td>Account Type:</td>
+  <td>
+    <select name="accountType">
+      <option value="savings" {% if accountType == "savings" %}selected{% endif %}>Savings</option>
+      <option value="christmas_club" {% if accountType == "christmas_club" %}selected{% endif %}>Christmas Club</option>
+      <option value="vacation_club" {% if accountType == "vacation_club" %}selected{% endif %}>Vacation Club</option>
+    </select>
+  </td>
+</tr>
+<tr>
+  <td>Initial Deposit ($):</td>
+  <td>
+    <input type="text" name="initialDeposit" value="{{ initialDeposit or '' }}" size="10">
+    {% if errors.initialDeposit %}
+      <br><font color="red">{{ errors.initialDeposit }}</font>
+    {% endif %}
+  </td>
+</tr>
+<tr>
+  <td>Nickname:</td>
+  <td><input type="text" name="nickname" value="{{ nickname or '' }}" size="20"></td>
+</tr>
+<tr>
+  <td colspan="2">
+    <input type="button" value="Submit"
+           onclick="document.forms['subAccountForm'].submit()">
+  </td>
+</tr>
+</table>
+</form>
+</body>
+</html>

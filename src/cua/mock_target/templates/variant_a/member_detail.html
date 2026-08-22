@@ -1,0 +1,24 @@
+<html>
+<body bgcolor="#f0f0f0">
+<table border="1" cellpadding="6" cellspacing="0" width="100%">
+<tr><td>
+<table border="0" cellpadding="3">
+<tr><td><b>Member:</b></td><td>{{ member.name }} (ID {{ member.member_id }})</td></tr>
+</table>
+</td></tr>
+</table>
+
+<table border="0" cellpadding="4" width="100%">
+<tr><td>
+<iframe src="/members/{{ member.member_id }}/balances" width="100%" height="140" frameborder="0" name="balancesFrame"></iframe>
+</td></tr>
+</table>
+
+<table border="0" cellpadding="4">
+<tr><td>
+<input type="button" value="Open New Sub-Account"
+       onclick="window.location.href='/members/{{ member.member_id }}/new-sub-account'">
+</td></tr>
+</table>
+</body>
+</html>

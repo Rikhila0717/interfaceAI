@@ -1,0 +1,60 @@
+[project]
+name = "cua"
+version = "0.1.0"
+description = "Computer-use automation system for legacy back-office applications: an LLM discovers how to complete a goal by driving a live UI, and the successful run is distilled into a typed, versioned artifact that is thereafter replayed deterministically with no model in the decision loop."
+requires-python = ">=3.11"
+dependencies = [
+    "pydantic>=2",
+    "playwright",
+    "google-genai",
+    "fastapi",
+    "uvicorn[standard]",
+    "jinja2",
+    "python-multipart",
+    "typer",
+    "rich",
+    "pydantic-settings",
+    "structlog",
+    "pyyaml",
+]
+
+[project.scripts]
+cua = "cua.cli.main:main"
+
+[dependency-groups]
+dev = [
+    "pytest",
+    "pytest-asyncio",
+    "mypy",
+    "ruff",
+    "types-PyYAML",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/cua"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+files = ["src", "tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.ruff.lint.flake8-bugbear]
+# typer.Option/typer.Argument as default values is Typer's standard API — that's how it
+# introspects CLI parameters, not an accidental mutable-default bug.
+extend-immutable-calls = ["typer.Option", "typer.Argument"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"

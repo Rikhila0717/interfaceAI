@@ -1,0 +1,26 @@
+<html>
+<body bgcolor="#f0f0f0">
+<table border="1" cellpadding="6" cellspacing="0" width="100%">
+<tr><td>
+<form name="searchForm" method="post" action="/search">
+<table border="0" cellpadding="3">
+<tr>
+  <td>Member ID:</td>
+  <td>
+    <input type="text" name="memberId" size="12">
+    <input type="hidden" name="memberId" value="">
+  </td>
+  <td>
+    <input type="button" value="Search"
+           onclick="document.forms['searchForm'].submit()">
+  </td>
+</tr>
+</table>
+</form>
+</td></tr>
+</table>
+<table border="0" cellpadding="4">
+<tr><td><i>Enter a member ID above and click Search to look up account balances.</i></td></tr>
+</table>
+</body>
+</html>

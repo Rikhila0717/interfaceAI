@@ -1,0 +1,38 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+dist/
+build/
+.venv/
+venv/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# uv
+.python-version
+
+# Secrets / local config
+.env
+!.env.example
+
+# Runtime data (not committed evidence — only ad hoc local runs)
+/runs/
+/capabilities/local/
+
+# Playwright
+/test-results/
+/playwright-report/
+
+# Universal
+.DS_Store
+Thumbs.db
+*.tmp
+*.swp
+.vscode/
+.idea/

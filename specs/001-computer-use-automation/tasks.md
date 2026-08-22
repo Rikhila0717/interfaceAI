@@ -46,21 +46,21 @@ Single project, per `plan.md`: `src/cua/` and `tests/` at repository root.
 
 **Purpose**: Project initialization per `plan.md`'s Project Structure.
 
-- [ ] T001 Create the `src/cua/` package skeleton (empty `__init__.py` in `surface/`,
+- [X] T001 Create the `src/cua/` package skeleton (empty `__init__.py` in `surface/`,
   `artifact/`, `policy/`, `evidence/`, `control/`, `discovery/`, `discovery/prompts/`,
   `replay/`, `console/`, `console/templates/`, `mock_target/`, `mock_target/templates/`,
   `mock_target/templates/variant_a/`, `mock_target/templates/variant_b/`, `cli/`, `config/`)
   and the `tests/unit/`, `tests/integration/`, `tests/boundary/` tree, exactly matching
   `plan.md`'s Project Structure.
-- [ ] T002 Initialize the `uv` project: `pyproject.toml` declaring Python 3.11+ and the
+- [X] T002 Initialize the `uv` project: `pyproject.toml` declaring Python 3.11+ and the
   dependency set from `plan.md` Technical Context (pydantic, playwright, google-genai, fastapi,
   uvicorn, jinja2, typer, rich, pydantic-settings, structlog, pyyaml; dev deps pytest,
   pytest-asyncio, mypy, ruff); run `uv sync` then `uv run playwright install chromium`.
-- [ ] T003 [P] Configure `mypy --strict` in `pyproject.toml` (`[tool.mypy]`).
-- [ ] T004 [P] Configure `ruff` lint + format rules in `pyproject.toml` (`[tool.ruff]`).
-- [ ] T005 [P] Add GitHub Actions CI workflow in `.github/workflows/ci.yml` running
+- [X] T003 [P] Configure `mypy --strict` in `pyproject.toml` (`[tool.mypy]`).
+- [X] T004 [P] Configure `ruff` lint + format rules in `pyproject.toml` (`[tool.ruff]`).
+- [X] T005 [P] Add GitHub Actions CI workflow in `.github/workflows/ci.yml` running
   `mypy --strict`, `ruff check`, and `pytest`.
-- [ ] T006 [P] Create `/.env.example` documenting `GEMINI_API_KEY` (placeholder only, no
+- [X] T006 [P] Create `/.env.example` documenting `GEMINI_API_KEY` (placeholder only, no
   real value) and any allowlist-config path variable.
 
 ---
@@ -73,66 +73,66 @@ target application itself. **No user story work can begin until this phase is co
 Satisfies R1.4, R1.5, R2.1–R2.8, R4.1, R4.2, R4.4, R7.1, N2 at the infrastructure level (the
 *behavioral* depth of R4.3/R4.4 is completed in US3; see that phase).
 
-- [ ] T007 [P] Define `SurfaceAdapter` Protocol, `Observation`, `ObservedElement`,
+- [X] T007 [P] Define `SurfaceAdapter` Protocol, `Observation`, `ObservedElement`,
   `BoundingBox`, the closed `Action` discriminated union, `ActionResult`, `TargetSignal`,
   `TargetDescriptor` in `src/cua/surface/protocol.py` per `data-model.md`.
-- [ ] T008 Implement `PlaywrightAdapter` (Chromium headed, accessibility-tree-first
+- [X] T008 Implement `PlaywrightAdapter` (Chromium headed, accessibility-tree-first
   `observe()`, targeted DOM introspection for frame structure/bounds, PNG screenshot capture,
   frame/iframe traversal with `frame_path` per element, `Action` union execution) in
   `src/cua/surface/playwright_adapter.py` (depends on T007).
-- [ ] T009 [P] Implement the documented, unimplemented `DesktopAdapter` seam — a real typed
+- [X] T009 [P] Implement the documented, unimplemented `DesktopAdapter` seam — a real typed
   class against the same `SurfaceAdapter` Protocol that raises `NotImplementedError` with a
   clear docstring explaining what a production implementation would drive (platform
   accessibility APIs), never a bare `pass` or TODO — in `src/cua/surface/desktop_adapter.py`
   (depends on T007).
-- [ ] T010 Define `CapabilitySpec`, `StepSpec`, `Checkpoint`, `CheckpointCondition`,
+- [X] T010 Define `CapabilitySpec`, `StepSpec`, `Checkpoint`, `CheckpointCondition`,
   `OutcomeSignature`, `RecoveryPolicy`, `InputParamSpec`, `OutputFieldSpec`, and the
   draft/approved review-state enum in `src/cua/artifact/models.py` per `data-model.md`.
-- [ ] T011 Write the failing artifact schema round-trip test (serialize a `CapabilitySpec` to
+- [X] T011 Write the failing artifact schema round-trip test (serialize a `CapabilitySpec` to
   YAML, deserialize, assert equality; assert schema/content-hash/review-state fields survive)
   in `tests/unit/test_artifact_schema.py` (depends on T010; MUST fail before T012).
-- [ ] T012 Implement `ArtifactStore` Protocol + filesystem implementation (`save`, `load`,
+- [X] T012 Implement `ArtifactStore` Protocol + filesystem implementation (`save`, `load`,
   `list`, `approve`; YAML files under `capabilities/<name>/vN.yaml`; new-draft-version-on-
   existing-name per FR-049) in `src/cua/artifact/store.py`, making T011 pass (depends on T010,
   T011).
-- [ ] T013 [P] Generate and commit the JSON Schema derived from `CapabilitySpec` in
+- [X] T013 [P] Generate and commit the JSON Schema derived from `CapabilitySpec` in
   `src/cua/artifact/schema_export.py`, writing `artifact/schema/capability.schema.json`
   (depends on T010).
-- [ ] T014 [P] Define `PolicyDecision` and allowlist config models (permitted destination
+- [X] T014 [P] Define `PolicyDecision` and allowlist config models (permitted destination
   patterns, permitted action types) in `src/cua/policy/models.py`.
-- [ ] T015 Write the failing policy engine test (allowed action passes, action outside the
+- [X] T015 Write the failing policy engine test (allowed action passes, action outside the
   configured allowlist is refused, decision records a reason) in
   `tests/unit/test_policy_engine.py` (depends on T014; MUST fail before T016).
-- [ ] T016 Implement `authorize()` — the single choke point every action in discovery and
+- [X] T016 Implement `authorize()` — the single choke point every action in discovery and
   replay passes through — in `src/cua/policy/engine.py`, making T015 pass (depends on T014,
   T015).
-- [ ] T017 [P] Write the failing redactor test (credential-shaped values, PII patterns, and
+- [X] T017 [P] Write the failing redactor test (credential-shaped values, PII patterns, and
   values bound to a `secret: true` parameter are redacted; non-secret values pass through
   unchanged) in `tests/unit/test_redactor.py` (MUST fail before T018).
-- [ ] T018 Implement `redact()` — the single function used by logging, artifact writes, and
+- [X] T018 Implement `redact()` — the single function used by logging, artifact writes, and
   evidence writes — in `src/cua/evidence/redact.py`, making T017 pass (depends on T017).
-- [ ] T019 Configure the structlog JSON Lines processor chain, wired so every log record
+- [X] T019 Configure the structlog JSON Lines processor chain, wired so every log record
   passes through `redact()` before it is emitted, plus human-rendered console output, in
   `src/cua/evidence/logging.py` (depends on T018).
-- [ ] T020 Implement the per-run evidence writer (structured log, per-step screenshots,
+- [X] T020 Implement the per-run evidence writer (structured log, per-step screenshots,
   observation snapshots, `result.json`, all under `evidence/runs/<run_id>/`, all passing
   through `redact()` before write) in `src/cua/evidence/writer.py` (depends on T018, T019).
-- [ ] T021 [P] Implement `pydantic-settings`-based configuration (`.env` loading, allowlist
+- [X] T021 [P] Implement `pydantic-settings`-based configuration (`.env` loading, allowlist
   YAML loading into the T014 models) in `src/cua/config/settings.py` (depends on T014).
-- [ ] T022 Implement the mock legacy servicing console — search, member detail (account
+- [X] T022 Implement the mock legacy servicing console — search, member detail (account
   balances), new-sub-account multi-field form + confirmation screen; frameset/nested-iframe
   structure, table-based layout, inline `onclick` handlers, non-semantic markup, no
   `data-testid` attributes, duplicated non-unique field names; `variant_a` templates — in
   `src/cua/mock_target/app.py` and `src/cua/mock_target/templates/variant_a/`.
-- [ ] T023 [P] Implement the in-memory seed data fixture (synthetic member IDs/names/balances,
+- [X] T023 [P] Implement the in-memory seed data fixture (synthetic member IDs/names/balances,
   no real individuals or institutions) in `src/cua/mock_target/data.py`.
-- [ ] T024 Implement the session-scoped fault-injection toggle (query parameter `?fault=` and
+- [X] T024 Implement the session-scoped fault-injection toggle (query parameter `?fault=` and
   `cua serve-mock --fault` flag; all six required faults: `no_such_member`,
   `validation_error`, `permission_denied`, `expired_session`, `slow_load`,
   `unexpected_dialog`) in `src/cua/mock_target/faults.py` (depends on T022).
-- [ ] T025 Implement the Typer + Rich CLI skeleton and the `cua serve-mock` command in
+- [X] T025 Implement the Typer + Rich CLI skeleton and the `cua serve-mock` command in
   `src/cua/cli/main.py` (depends on T022, T024).
-- [ ] T026 Write the import-boundary test walking `replay/`'s transitive import graph,
+- [X] T026 Write the import-boundary test walking `replay/`'s transitive import graph,
   failing the build if the `google.genai` package or the `discovery/` package appears in it, in
   `tests/boundary/test_determinism_boundary.py` (Constitution Principle II; passes trivially
   now against the still-empty `replay/`/`discovery/` packages and continues to guard every

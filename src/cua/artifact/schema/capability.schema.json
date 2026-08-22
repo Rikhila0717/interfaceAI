@@ -1,0 +1,754 @@
+{
+  "$defs": {
+    "Checkpoint": {
+      "description": "A per-step or overall success checkpoint (FR-011).",
+      "properties": {
+        "condition": {
+          "$ref": "#/$defs/CheckpointCondition"
+        },
+        "description": {
+          "title": "Description",
+          "type": "string"
+        }
+      },
+      "required": [
+        "description",
+        "condition"
+      ],
+      "title": "Checkpoint",
+      "type": "object"
+    },
+    "CheckpointCondition": {
+      "description": "A structured, evaluable condition against an `Observation` \u2014 never a free-text\nassertion the replay executor has to interpret loosely.",
+      "properties": {
+        "kind": {
+          "enum": [
+            "element_present",
+            "element_absent",
+            "field_value_equals",
+            "text_present",
+            "url_matches"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "signals_ref": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Signals Ref"
+        },
+        "target_label": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Target Label"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Value"
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "title": "CheckpointCondition",
+      "type": "object"
+    },
+    "ClickAction": {
+      "properties": {
+        "kind": {
+          "const": "click",
+          "default": "click",
+          "title": "Kind",
+          "type": "string"
+        },
+        "target": {
+          "$ref": "#/$defs/TargetDescriptor"
+        }
+      },
+      "required": [
+        "target"
+      ],
+      "title": "ClickAction",
+      "type": "object"
+    },
+    "InputParamSpec": {
+      "description": "A typed input parameter a capability accepts per invocation (FR-009).",
+      "properties": {
+        "description": {
+          "default": "",
+          "title": "Description",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "required": {
+          "default": true,
+          "title": "Required",
+          "type": "boolean"
+        },
+        "secret": {
+          "default": false,
+          "title": "Secret",
+          "type": "boolean"
+        },
+        "type": {
+          "enum": [
+            "string",
+            "int",
+            "bool",
+            "enum"
+          ],
+          "title": "Type",
+          "type": "string"
+        },
+        "validation": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ValidationRule"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "name",
+        "type"
+      ],
+      "title": "InputParamSpec",
+      "type": "object"
+    },
+    "KeyPressAction": {
+      "properties": {
+        "kind": {
+          "const": "key_press",
+          "default": "key_press",
+          "title": "Kind",
+          "type": "string"
+        },
+        "target": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TargetDescriptor"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "value": {
+          "title": "Value",
+          "type": "string"
+        }
+      },
+      "required": [
+        "value"
+      ],
+      "title": "KeyPressAction",
+      "type": "object"
+    },
+    "NavigateAction": {
+      "properties": {
+        "kind": {
+          "const": "navigate",
+          "default": "navigate",
+          "title": "Kind",
+          "type": "string"
+        },
+        "url": {
+          "title": "Url",
+          "type": "string"
+        }
+      },
+      "required": [
+        "url"
+      ],
+      "title": "NavigateAction",
+      "type": "object"
+    },
+    "OutcomeSignature": {
+      "description": "A named business outcome the flow can legitimately produce (FR-012).",
+      "properties": {
+        "code": {
+          "title": "Code",
+          "type": "string"
+        },
+        "description": {
+          "title": "Description",
+          "type": "string"
+        },
+        "detection": {
+          "$ref": "#/$defs/CheckpointCondition"
+        }
+      },
+      "required": [
+        "code",
+        "description",
+        "detection"
+      ],
+      "title": "OutcomeSignature",
+      "type": "object"
+    },
+    "OutputFieldSpec": {
+      "description": "A typed output field a capability extracts (FR-010).",
+      "properties": {
+        "description": {
+          "default": "",
+          "title": "Description",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "type": {
+          "enum": [
+            "string",
+            "int",
+            "bool",
+            "enum"
+          ],
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "type"
+      ],
+      "title": "OutputFieldSpec",
+      "type": "object"
+    },
+    "ReadAction": {
+      "properties": {
+        "kind": {
+          "const": "read",
+          "default": "read",
+          "title": "Kind",
+          "type": "string"
+        },
+        "target": {
+          "$ref": "#/$defs/TargetDescriptor"
+        }
+      },
+      "required": [
+        "target"
+      ],
+      "title": "ReadAction",
+      "type": "object"
+    },
+    "RecoveryPolicy": {
+      "description": "A bounded, safe-to-apply recovery for a runtime condition (FR-013). `max_attempts`\nis a hard budget \u2014 exhausting it becomes a hard failure, never an infinite retry.",
+      "properties": {
+        "action": {
+          "discriminator": {
+            "mapping": {
+              "click": "#/$defs/ClickAction",
+              "key_press": "#/$defs/KeyPressAction",
+              "navigate": "#/$defs/NavigateAction",
+              "read": "#/$defs/ReadAction",
+              "select": "#/$defs/SelectAction",
+              "type": "#/$defs/TypeAction",
+              "wait": "#/$defs/WaitAction"
+            },
+            "propertyName": "kind"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/ClickAction"
+            },
+            {
+              "$ref": "#/$defs/TypeAction"
+            },
+            {
+              "$ref": "#/$defs/SelectAction"
+            },
+            {
+              "$ref": "#/$defs/NavigateAction"
+            },
+            {
+              "$ref": "#/$defs/KeyPressAction"
+            },
+            {
+              "$ref": "#/$defs/WaitAction"
+            },
+            {
+              "$ref": "#/$defs/ReadAction"
+            }
+          ],
+          "title": "Action"
+        },
+        "backoff_seconds": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Backoff Seconds"
+        },
+        "max_attempts": {
+          "minimum": 1,
+          "title": "Max Attempts",
+          "type": "integer"
+        },
+        "trigger": {
+          "$ref": "#/$defs/CheckpointCondition"
+        }
+      },
+      "required": [
+        "trigger",
+        "action",
+        "max_attempts"
+      ],
+      "title": "RecoveryPolicy",
+      "type": "object"
+    },
+    "ReviewState": {
+      "description": "An artifact's review state (FR-016). `APPROVED` is reachable only through the\nexplicit operator-console/CLI approval action (FR-048) \u2014 never automatically.",
+      "enum": [
+        "draft",
+        "approved"
+      ],
+      "title": "ReviewState",
+      "type": "string"
+    },
+    "SelectAction": {
+      "properties": {
+        "kind": {
+          "const": "select",
+          "default": "select",
+          "title": "Kind",
+          "type": "string"
+        },
+        "target": {
+          "$ref": "#/$defs/TargetDescriptor"
+        },
+        "value": {
+          "title": "Value",
+          "type": "string"
+        }
+      },
+      "required": [
+        "target",
+        "value"
+      ],
+      "title": "SelectAction",
+      "type": "object"
+    },
+    "StepSpec": {
+      "description": "One ordered step in a capability (FR-007).",
+      "properties": {
+        "action_template": {
+          "discriminator": {
+            "mapping": {
+              "click": "#/$defs/ClickAction",
+              "key_press": "#/$defs/KeyPressAction",
+              "navigate": "#/$defs/NavigateAction",
+              "read": "#/$defs/ReadAction",
+              "select": "#/$defs/SelectAction",
+              "type": "#/$defs/TypeAction",
+              "wait": "#/$defs/WaitAction"
+            },
+            "propertyName": "kind"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/ClickAction"
+            },
+            {
+              "$ref": "#/$defs/TypeAction"
+            },
+            {
+              "$ref": "#/$defs/SelectAction"
+            },
+            {
+              "$ref": "#/$defs/NavigateAction"
+            },
+            {
+              "$ref": "#/$defs/KeyPressAction"
+            },
+            {
+              "$ref": "#/$defs/WaitAction"
+            },
+            {
+              "$ref": "#/$defs/ReadAction"
+            }
+          ],
+          "title": "Action Template"
+        },
+        "checkpoint": {
+          "$ref": "#/$defs/Checkpoint"
+        },
+        "human_confirmed_when_recorded": {
+          "default": false,
+          "title": "Human Confirmed When Recorded",
+          "type": "boolean"
+        },
+        "index": {
+          "minimum": 0,
+          "title": "Index",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "index",
+        "action_template",
+        "checkpoint"
+      ],
+      "title": "StepSpec",
+      "type": "object"
+    },
+    "TargetDescriptor": {
+      "description": "A control identified by several independent signals, ranked by robustness.",
+      "properties": {
+        "frame_path": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Frame Path",
+          "type": "array"
+        },
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "signals": {
+          "items": {
+            "$ref": "#/$defs/TargetSignal"
+          },
+          "minItems": 2,
+          "title": "Signals",
+          "type": "array"
+        }
+      },
+      "required": [
+        "label",
+        "signals"
+      ],
+      "title": "TargetDescriptor",
+      "type": "object"
+    },
+    "TargetSignal": {
+      "description": "One independent identifying signal for a control.",
+      "properties": {
+        "kind": {
+          "enum": [
+            "accessible_name",
+            "role_and_text",
+            "dom_id",
+            "frame_relative_position",
+            "css_fallback"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "robustness_rank": {
+          "minimum": 0,
+          "title": "Robustness Rank",
+          "type": "integer"
+        },
+        "value": {
+          "title": "Value",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "value",
+        "robustness_rank"
+      ],
+      "title": "TargetSignal",
+      "type": "object"
+    },
+    "TypeAction": {
+      "properties": {
+        "kind": {
+          "const": "type",
+          "default": "type",
+          "title": "Kind",
+          "type": "string"
+        },
+        "target": {
+          "$ref": "#/$defs/TargetDescriptor"
+        },
+        "value": {
+          "title": "Value",
+          "type": "string"
+        }
+      },
+      "required": [
+        "target",
+        "value"
+      ],
+      "title": "TypeAction",
+      "type": "object"
+    },
+    "ValidationRule": {
+      "description": "Validation for a typed input parameter (FR-009).",
+      "properties": {
+        "enum_values": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Enum Values"
+        },
+        "max_value": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Max Value"
+        },
+        "min_value": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Min Value"
+        },
+        "pattern": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Pattern"
+        }
+      },
+      "title": "ValidationRule",
+      "type": "object"
+    },
+    "WaitAction": {
+      "properties": {
+        "kind": {
+          "const": "wait",
+          "default": "wait",
+          "title": "Kind",
+          "type": "string"
+        },
+        "wait_for": {
+          "$ref": "#/$defs/WaitCondition"
+        }
+      },
+      "required": [
+        "wait_for"
+      ],
+      "title": "WaitAction",
+      "type": "object"
+    },
+    "WaitCondition": {
+      "properties": {
+        "kind": {
+          "enum": [
+            "fixed_delay",
+            "element_present",
+            "element_absent",
+            "url_matches"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "timeout_seconds": {
+          "default": 10.0,
+          "exclusiveMinimum": 0,
+          "title": "Timeout Seconds",
+          "type": "number"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Value"
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "title": "WaitCondition",
+      "type": "object"
+    }
+  },
+  "description": "The capability artifact itself (FR-006, FR-014, FR-016, FR-017, FR-018, FR-048,\nFR-049) \u2014 typed, serializable, versioned, decoupled from the raw discovery transcript.",
+  "properties": {
+    "approved_at": {
+      "anyOf": [
+        {
+          "format": "date-time",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Approved At"
+    },
+    "approved_by": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Approved By"
+    },
+    "content_hash": {
+      "title": "Content Hash",
+      "type": "string"
+    },
+    "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+    },
+    "goal_description": {
+      "title": "Goal Description",
+      "type": "string"
+    },
+    "input_parameters": {
+      "items": {
+        "$ref": "#/$defs/InputParamSpec"
+      },
+      "title": "Input Parameters",
+      "type": "array"
+    },
+    "known_outcomes": {
+      "items": {
+        "$ref": "#/$defs/OutcomeSignature"
+      },
+      "title": "Known Outcomes",
+      "type": "array"
+    },
+    "name": {
+      "title": "Name",
+      "type": "string"
+    },
+    "outputs": {
+      "items": {
+        "$ref": "#/$defs/OutputFieldSpec"
+      },
+      "title": "Outputs",
+      "type": "array"
+    },
+    "recovery_policies": {
+      "items": {
+        "$ref": "#/$defs/RecoveryPolicy"
+      },
+      "title": "Recovery Policies",
+      "type": "array"
+    },
+    "review_state": {
+      "$ref": "#/$defs/ReviewState",
+      "default": "draft"
+    },
+    "schema_version": {
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "source_application": {
+      "title": "Source Application",
+      "type": "string"
+    },
+    "source_application_version": {
+      "title": "Source Application Version",
+      "type": "string"
+    },
+    "steps": {
+      "items": {
+        "$ref": "#/$defs/StepSpec"
+      },
+      "minItems": 1,
+      "title": "Steps",
+      "type": "array"
+    },
+    "success_condition": {
+      "$ref": "#/$defs/Checkpoint"
+    },
+    "version": {
+      "minimum": 1,
+      "title": "Version",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "name",
+    "version",
+    "schema_version",
+    "content_hash",
+    "source_application",
+    "source_application_version",
+    "goal_description",
+    "steps",
+    "success_condition",
+    "created_at"
+  ],
+  "title": "CapabilitySpec",
+  "type": "object"
+}
