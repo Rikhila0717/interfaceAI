@@ -270,7 +270,7 @@ The surface adapter's action methods check `ControlLease.holder` and refuse to a
   implemented by `PlaywrightAdapter` (real) and `DesktopAdapter` (documented, unimplemented
   seam — Constitution III).
 - **`LLMClient`**: `decide(observation, goal, history) -> DiscoveryDecision`-shaping response;
-  implemented once against the `anthropic` SDK; imported only from `discovery/`.
+  implemented once against the `google-genai` SDK; imported only from `discovery/`.
 - **`ArtifactStore`**: `save(spec) -> None`, `load(name, version|None) -> CapabilitySpec`,
   `list() -> list[CapabilitySpec]`, `approve(name, version) -> None`; implemented once against
   the filesystem/YAML; PostgreSQL/object storage are the documented, unbuilt production upgrade

@@ -7,7 +7,7 @@ and `contracts/` for the shapes referenced below. Commands assume the CLI contra
 ## Prerequisites
 
 - Python 3.11+, `uv` installed.
-- `ANTHROPIC_API_KEY` set in the environment (copy `.env.example` to `.env` and fill it in) —
+- `GEMINI_API_KEY` set in the environment (copy `.env.example` to `.env` and fill it in) —
   required only for `cua discover`; every other command runs with no network and no model
   access (Constitution II).
 - `uv sync` then `uv run playwright install chromium` (one-time browser download).
@@ -55,7 +55,7 @@ uv run cua replay lookup-member-balance --param member_id=12345
 ```
 
 Expected: exit code 0, `status: success`, `outputs.savings_balance` populated. Confirm with
-`ANTHROPIC_API_KEY` unset in a second shell that this still works — that's the determinism
+`GEMINI_API_KEY` unset in a second shell that this still works — that's the determinism
 boundary made observable (Constitution II), not just asserted.
 
 ## 5. Exceptional-state replay (spec SC-003, D7)

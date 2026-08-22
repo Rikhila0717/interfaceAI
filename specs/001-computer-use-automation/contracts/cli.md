@@ -14,7 +14,7 @@ cua discover --goal "look up member 12345 and read their current savings balance
              --name lookup-member-balance \
              [--institution variant-a] \
              [--max-steps 40] [--timeout-seconds 300] \
-             [--model claude-sonnet-5 | claude-opus-5]
+             [--model gemini-2.5-pro | gemini-2.5-flash]
 ```
 
 - `--goal` (required): natural-language goal (FR-001).
@@ -29,7 +29,7 @@ cua discover --goal "look up member 12345 and read their current savings balance
 - **Output**: run ID, final `stop_reason`, and — on `goal_reached` — the path to the new draft
   artifact YAML. Exit code 0 only on `goal_reached`; nonzero otherwise, with `stop_reason`
   printed to stderr.
-- **Requires**: `ANTHROPIC_API_KEY` in the environment (never in the artifact or logs).
+- **Requires**: `GEMINI_API_KEY` in the environment (never in the artifact or logs).
 
 ## `cua capabilities list`
 

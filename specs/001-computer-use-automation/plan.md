@@ -26,8 +26,8 @@ package with no database, queue, or orchestration framework — the filesystem i
 
 **Primary Dependencies**: pydantic v2 (typed core, every boundary — [R2.1, R2.4, R2.5, R2.6]),
 playwright (Python, Chromium headed — the one implemented surface adapter — [R1.4, R1.5, R7.1]),
-anthropic (official SDK, called through one internal client — `claude-sonnet-5` primary /
-`claude-opus-5` configurable — [R1.2]), fastapi + uvicorn (operator console and mock target
+google-genai (official unified Google Gen AI SDK, called through one internal client —
+`gemini-2.5-pro` primary / `gemini-2.5-flash` configurable — [R1.2]), fastapi + uvicorn (operator console and mock target
 app, server-rendered — [R6.1–R6.7, R4.4] for the console; [R1.5, N2] for the mock app),
 jinja2 (templates for both FastAPI apps; HTMX loaded from CDN in the console for polling, no
 JS build step — [R6.3]), typer + rich (CLI — [R1.1, R2.7]), pydantic-settings (config from
@@ -48,7 +48,7 @@ VII): artifact schema round-trip [R2.1–R2.8], locator resolution ladder [R3.2]
 machine [R6.3, R6.7]. Integration tests: full replays against the local mock application
 covering every injected fault, requiring no network and no model access [R3.1, N1]. One
 import-boundary test walks `replay/`'s transitive import graph and fails the build if the
-`anthropic` package or `discovery/` appears in it (Constitution Principle II; supports [R3.1]).
+`google.genai` package or `discovery/` appears in it (Constitution Principle II; supports [R3.1]).
 
 **Target Platform**: Local developer machine / CI runner (Linux or macOS), single process,
 headed Chromium via Playwright (a visible browser window is part of the demonstrated
@@ -91,7 +91,7 @@ technical constraint; see the Traceability Gate below for where they are covered
 | Principle | Check | Status |
 |---|---|---|
 | I. Typed Contracts at Every Boundary | Every cross-module boundary is a named Pydantic v2 model or `typing.Protocol` (Observation, Action, TargetDescriptor, CapabilitySpec, StepSpec, Checkpoint, OutcomeSignature, RecoveryPolicy, ReplayRequest, ReplayResult, PolicyDecision, InterventionRequest, ControlLease); `mypy --strict` gates CI. | PASS |
-| II. Determinism Boundary Is Architectural | `replay/` never imports `discovery/` or `anthropic`; enforced by an import-graph test plus a runtime zero-model-calls guard during replay. | PASS |
+| II. Determinism Boundary Is Architectural | `replay/` never imports `discovery/` or `google.genai`; enforced by an import-graph test plus a runtime zero-model-calls guard during replay. | PASS |
 | III. Seam-First Design | `surface/` defines one `SurfaceAdapter` Protocol; Playwright is the only implemented adapter; a second, documented-but-unimplemented desktop adapter class proves the seam holds without building desktop support. | PASS |
 | IV. One Choke Point Per Cross-Cutting Concern | One `authorize()` call wraps the surface adapter for both discovery and replay; one `redact()` function runs inside the structlog processor chain and inside artifact/evidence writers. | PASS |
 | V. Secrets/Regulated Data Never at Rest | Redaction applied before write, not as cleanup; artifacts reference secrets symbolically and resolve from environment variables at execution time. | PASS |
@@ -224,13 +224,13 @@ src/cua/
 │   └── lease.py                 # acquire/release/transfer, enforced by surface adapter [R6.3, R6.4, R6.5, R6.6, R6.7]
 │
 ├── discovery/                # ONLY package permitted to import the LLM client (Constitution II) [R1.2]
-│   ├── llm_client.py           # Thin Anthropic SDK wrapper (single swap point) [R1.2]
+│   ├── llm_client.py           # Thin google-genai SDK wrapper (single swap point) [R1.2]
 │   ├── loop.py                  # observe → decide → act loop, stopping conditions [R1.2, R1.3, R1.4, R5.1, N1]
 │   ├── distill.py                 # discovery run → CapabilitySpec artifact [R2.1, R2.8]
 │   └── prompts/                    # versioned prompt files, not inline strings [R1.2]
 │       └── discovery_v1.md
 │
-├── replay/                   # Imports NONE of discovery/ or anthropic (Constitution II) [R3.1]
+├── replay/                   # Imports NONE of discovery/ or google.genai (Constitution II) [R3.1]
 │   ├── executor.py             # deterministic step executor [R3.1, R3.3, R3.4]
 │   ├── resolver.py               # locator ladder resolution (ranked signals, drift detection) [R3.2, R7.2]
 │   └── classify.py                # outcome/recovery/hard-failure classification [R3.5, R3.6, R3.7, R3.8]

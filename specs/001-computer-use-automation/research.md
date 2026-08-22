@@ -19,11 +19,17 @@ it is a decision log.
 - **Alternatives considered**: Selenium (weaker native accessibility-tree API, heavier driver
   management); headless-only browsing (rejected — breaks the human-takeover story at its root).
 
-## LLM layer: official `anthropic` Python SDK, one thin internal client
+## LLM layer: official `google-genai` Python SDK (Gemini), one thin internal client
 
-- **Decision**: A single internal `LLMClient` wraps the `anthropic` SDK; `claude-sonnet-5` is
-  the default discovery model, `claude-opus-5` configurable for harder flows. Structured tool
-  calling against the typed `Action` union replaces free-text action parsing.
+- **Decision**: A single internal `LLMClient` wraps the `google-genai` SDK (the current unified
+  Google Gen AI SDK); `gemini-2.5-pro` is the default discovery model, `gemini-2.5-flash`
+  configurable for cheaper runs. Both model IDs are pinned in config (`config/settings.py` /
+  the allowlist-adjacent settings, not hard-coded in `discovery/llm_client.py`), so a model-list
+  change never requires a code change. **Verify these exact model ID strings against Google's
+  current published model list immediately before the first real discovery run** — model IDs on
+  this provider are more likely to be revised/aliased between when this plan was written and
+  when it's executed than the architecture around them. Structured tool calling against the
+  typed `Action` union replaces free-text action parsing.
 - **Rationale**: A single wrapper is the "swappable at one point" requirement and also the only
   place the Constitution II import-boundary test needs to check for. Structured tool calling
   removes an entire class of parsing failures (regex-extracting an action from prose) and keeps
@@ -33,6 +39,63 @@ it is a decision log.
   layer over multiple SDKs (rejected as premature — Constitution IX: no abstraction beyond what
   a requirement demands, and the requirement here is "provider swappable at one point," which a
   single internal Protocol-shaped client already satisfies without a multi-provider framework).
+
+### Action union → Gemini function declarations
+
+Gemini function declarations use an OpenAPI-schema subset with limited support for
+`anyOf`/discriminated-union parameter types, so a single function whose one parameter is the
+full `Action` discriminated union does not map cleanly onto Gemini's function-calling schema
+the way it would onto a provider with native union support.
+
+- **Decision**: Expose one function declaration per action kind — `click`, `type`, `select`,
+  `navigate`, `key_press`, `wait`, `read` — each with its own flat, non-union parameter schema
+  (e.g. `click(target: TargetDescriptor)`, `type(target: TargetDescriptor, value: str)`,
+  `navigate(url: str)`, `wait(wait_for: WaitCondition)`). `discovery/llm_client.py` receives
+  whichever single function call Gemini emits per turn, and reconstructs and validates it into
+  the one Pydantic `Action` model on our side (setting the `kind` discriminator from which
+  function was called). The rest of the system — the discovery loop, the artifact distiller, the
+  `Action` union itself — is completely unaware of this; `Action` is still the one type that
+  crosses every internal boundary, per Constitution I.
+- **Rationale**: This keeps the typed-contract boundary (Constitution I) entirely on our side of
+  the API call, where we control it, rather than depending on a provider's schema dialect
+  supporting our union shape. It also gives the model a slightly easier decision surface (pick
+  one of seven well-named functions) than a single function with a polymorphic parameter would.
+- **Alternatives considered**: A single `perform_action` function with a JSON-string parameter
+  the model fills in freehand (rejected — reintroduces free-text parsing risk, defeating the
+  reason structured tool calling was chosen at all); waiting for/relying on Gemini's `anyOf`
+  support to mature (rejected — brittle to bet the typed boundary on a specific schema-dialect
+  capability of one provider version; per-action-kind functions work today and are provider-
+  agnostic in shape, so a future provider swap doesn't require re-deciding this).
+
+### Multimodal grounding: screenshot + accessibility inventory in one request
+
+- **Confirmation**: `google-genai` requests support mixed content parts in one call — the
+  serialized accessibility-tree element inventory is sent as a text part and the PNG screenshot
+  as an inline image part (or file-data part) in the same request, exactly mirroring the
+  "accessibility-first, screenshot as supporting context" shape FR-004 already requires. No
+  architecture change is needed for this swap: perception was never built against any vendor's
+  dedicated "computer use" tool (e.g., a screen-coordinates-native tool type) — it was always
+  accessibility-tree-first with the screenshot as a secondary grounding signal, which is exactly
+  what transfers cleanly across providers.
+- **Genuine advantage worth recording**: Gemini's context window is materially larger than
+  typical alternatives, which matters directly here — a legacy page's full accessibility-tree
+  element inventory (especially across a frameset with duplicated, non-unique field names, per
+  FR-044) can be verbose to serialize in full rather than aggressively pruned. The larger window
+  gives more headroom to send a fuller inventory per turn without truncation, which should
+  reduce a real failure mode (the model missing a control because its serialized inventory was
+  cut short) rather than just being a nice-to-have number.
+
+### Provider decision log
+
+**2026-08-22 — LLM provider switched from Anthropic Claude to Google Gemini.** Everything else
+in this plan (package layout, requirement-ID annotations, Constitution Check, every other
+technology choice) is unchanged; this was a single-point swap by design, which is the entire
+point of the `LLMClient` wrapper and the Constitution II import-boundary test being written
+against "the LLM client package" rather than a named vendor. Concretely: `anthropic` →
+`google-genai`; `claude-sonnet-5`/`claude-opus-5` → `gemini-2.5-pro`/`gemini-2.5-flash`;
+`ANTHROPIC_API_KEY` → `GEMINI_API_KEY`; the import-boundary test's forbidden-import check now
+names `google.genai` instead of `anthropic`. This entry is citable from `/REPORT.md` §1
+(Architecture) as the record of why/when the provider changed.
 
 ## Persistence: filesystem + YAML, no database
 
