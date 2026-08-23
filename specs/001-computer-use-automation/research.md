@@ -107,6 +107,72 @@ exact failure mode (a dated snapshot ID quietly aging out) doesn't recur; `--mod
 `cua discover` still overrides this for anyone with pro-tier access. The genuine discovery run
 this produced is committed at `evidence/runs/discover-5545f083/`.
 
+**2026-08-23 — Groq fallback added after repeated manual testing hit both a transient 503
+and a fully-exhausted 429 free-tier quota in the same session.** See "LLM provider fallback:
+Groq (Llama 4 Scout)" below for the full design — the short version: `GroqLLMClient`
+(`meta-llama/llama-4-scout-17b-16e-instruct`, chosen for vision support) joins the existing
+`LLMClient` behind a `FallbackLLMClient` that both satisfy the same `DiscoveryLLM` Protocol,
+active only when `GROQ_API_KEY` is set. Constitution Principle II was amended (v1.2.0) first
+to generalize its enforcement from naming `google.genai` specifically to "any LLM provider
+SDK," since `discovery/` now has two. This maps to no requirement ID in
+docs/requirements-traceability.md — see the section below for why that's the correct
+treatment, not an oversight.
+
+## LLM provider fallback: Groq (Llama 4 Scout), beyond-assignment-scope addition
+
+**This entire section maps to no requirement ID in `docs/requirements-traceability.md`.** The
+assignment brief never asked for multi-provider fallback; it is being added purely for
+operational resilience, discovered as a real need when Gemini's free tier returned both a
+transient `503` (server-side overload) and a `429` (quota exhausted) mid-session. Per
+Constitution X/XI, this is recorded here as a deliberate, defensible addition — not folded
+into R1.2's traceability row as if the brief required it, and to be called out explicitly in
+`/REPORT.md`'s Cuts section when implemented, the same way the existing capability-catalog
+stretch goal is handled.
+
+- **Decision**: When `GROQ_API_KEY` is set, `cua discover` wraps the Gemini `LLMClient` and a
+  new `GroqLLMClient` in a `FallbackLLMClient` (`discovery/fallback_client.py`), both
+  implementing the existing `DiscoveryLLM` Protocol — `discovery/loop.py` and
+  `cli/main.py::discover()` require zero changes to their call sites, since they already
+  depend only on the Protocol, not the concrete Gemini class. Fallback is STICKY per run: once
+  Gemini fails once, the rest of that discovery run stays on Groq rather than flip-flopping
+  between providers mid-flow (different models have different tendencies; an artifact
+  distilled from an inconsistent mix of decision-makers is harder to reason about). Only
+  `google.genai.errors.ServerError`/`ClientError` trigger fallback — never a bare
+  `except Exception`, so a bug in our own code is never silently rerouted and masked. Absence
+  of `GROQ_API_KEY` means no fallback is configured — `cua discover` still works Gemini-only,
+  exactly like `GEMINI_API_KEY`'s existing absence behavior (a clear message, not a crash).
+- **Fallback model**: `meta-llama/llama-4-scout-17b-16e-instruct` via Groq's OpenAI-compatible
+  chat-completions API, overridable with a new `--fallback-model` flag on `cua discover` —
+  symmetric with the existing `--model` flag for Gemini, per `contracts/cli.md`. Chosen over
+  the `openai/gpt-oss-*` family specifically because Scout is vision-capable — `gpt-oss` is
+  text-only and would silently drop the screenshot (supporting context per FR-004) whenever
+  the fallback is active, which is a real behavior change worth avoiding rather than accepting
+  by default.
+- **Tool-schema shape deliberately diverges from the Gemini client**: Gemini's function-
+  calling schema has limited `anyOf`/discriminated-union support, which is why
+  `discovery/llm_client.py` exposes one flat function per `Action` kind (see "Action union →
+  Gemini function declarations" above). Groq/OpenAI's tool-calling supports full JSON Schema
+  natively, so `discovery/groq_client.py` exposes a single `perform_action` tool whose
+  parameters schema is the real `Action` discriminated union, and parses a returned tool call
+  straight into `Action.model_validate(...)`. Propagating Gemini's per-kind-function workaround
+  into a client for a provider that doesn't have that limitation would carry a Gemini-specific
+  constraint into code that doesn't need it.
+- **Shared code**: `_resolve_target()`/`_current_value()` (element_ref -> real
+  `TargetDescriptor` reconstruction) are provider-agnostic already and must be extracted into a
+  module both clients import, not duplicated between `llm_client.py` and `groq_client.py`.
+- **Evidence**: `discovery/loop.py`'s `decision` log event, and `DiscoveryDecision` itself,
+  record which provider/model produced each decision (see data-model.md) — this strengthens
+  the existing "structured log of what the agent did and why" requirement (FR-032/R5.1) rather
+  than adding new scope, since a reviewer can now see exactly when and why a run fell back.
+- **Alternatives considered**: `openai/gpt-oss-120b`/`gpt-oss-20b` via Groq (rejected as the
+  primary choice — text-only, would drop multimodal grounding); tuning `google-genai`'s own
+  `HttpRetryOptions` (attempts/max_delay) instead of adding a second provider (a real,
+  complementary option, not mutually exclusive with this one, but insufficient alone — it
+  raises the odds a transient blip is absorbed, but does nothing for a fully quota-exhausted
+  key, which is the other failure mode actually observed); a hand-rolled retry loop duplicating
+  `google-genai`'s own tenacity-based retry (rejected — Constitution IX, don't duplicate logic
+  a vendor SDK already provides).
+
 ## Persistence: filesystem + YAML, no database
 
 - **Decision**: Capability artifacts are YAML files (one per version) validated against a

@@ -1,48 +1,48 @@
 <!--
 Sync Impact Report
-Version change: 1.0.0 → 1.1.0
-Rationale: MINOR bump — one new principle added (XI), no existing principle text altered
-or renumbered, per explicit instruction. Governance section's precedence paragraph was
-also rewritten for clarity (previously implicit that CLAUDE.md's constraints "apply in
-addition to" the constitution, leaving the brief's own authority unstated); this is a
-clarifying edit to an existing section, not a new section, so it does not independently
-change the bump type — the new principle is what drives MINOR.
+Version change: 1.1.0 → 1.2.0
+Rationale: MINOR bump — materially expanded guidance on an existing principle (II), no
+principle removed or redefined, no principle renumbered. Principle II's underlying rule
+("the replay execution path must have no import path to an LLM client, directly or
+transitively") is unchanged; what changed is making explicit that this holds regardless
+of how many concrete LLM provider SDKs exist, since a second provider (a Groq/OpenAI-
+compatible fallback client, alongside `google.genai` for Gemini) is being added to
+`discovery/`. The principle's text was already generic ("any LLM client"), not literally
+naming `google.genai` — this amendment makes that genericness explicit rather than
+implicit, and updates the description of the boundary test's enforcement mechanism to
+reflect that it now checks a list of forbidden provider-SDK module prefixes, not one
+hardcoded name.
 
-Modified principles: none renamed or altered. Principles I–X unchanged verbatim.
+Modified principles:
+- II. The Determinism Boundary Is Architectural, Not Advisory — reworded to name
+  `discovery/` as the sole package permitted to import an LLM provider SDK, list the
+  current concrete providers illustratively (not exhaustively), and state explicitly
+  that the "no import path" rule holds "regardless of how many concrete providers
+  exist." Intent unchanged.
 
-Added principles:
-- XI. Ground Truth Is the Assignment Brief, Not the Spec
+Added principles: none
 
-Added sections: none (XI added under existing "Core Principles" heading)
+Added sections: none
 
 Removed sections: none
 
 Modified sections:
-- Governance — opening paragraph rewritten to state the precedence chain explicitly:
-  docs/assignment.pdf > this constitution > CLAUDE.md > spec/plan/tasks. Previously this
-  reduced to "CLAUDE.md constraints apply in addition to the constitution," which never
-  stated where the brief itself (or the constitution) sat in that ordering.
-- Development Workflow & Quality Gates — the existing traceability-mapping bullet now
-  cross-references Principle XI explicitly instead of citing CLAUDE.md alone.
+- Development Workflow & Quality Gates — the Principle II boundary-test bullet reworded
+  from "an LLM client" to "any LLM provider SDK" for consistency with the reworded
+  principle; no behavioral change, since that bullet was already provider-generic.
 
 Templates requiring updates:
-- ✅ .specify/templates/plan-template.md — added an explicit Traceability Gate under
-  Constitution Check (re-read docs/requirements-traceability.md before Phase 0 and
-  before Phase 1 sign-off; no phase completes while a row it claims is unevidenced)
-- ✅ .specify/templates/spec-template.md — added a Traceability note under Functional
-  Requirements directing requirement IDs to be cited where they exist in
-  docs/requirements-traceability.md, and flagging brief-vs-spec conflicts to be resolved
-  in the brief's favor
-- ✅ .specify/templates/tasks-template.md — added a Traceability Gate note directing each
-  phase checkpoint to cite the requirement IDs it satisfies and to update
-  docs/requirements-traceability.md's Status/evidence columns before the phase is
-  considered done
-- ⚠ .specify/templates/commands/*.md — directory does not exist in this project
-  (no command files to check); skipped
-- ✅ CLAUDE.md — already instructs reading docs/requirements-traceability.md before any
-  spec/plan/tasks work and treats the brief as read-only ground truth; now explicitly
-  subordinate to this constitution per the rewritten Governance precedence chain, with
-  no content change required in CLAUDE.md itself
+- ✅ .specify/templates/plan-template.md, spec-template.md, tasks-template.md — checked
+  for literal `google.genai` references; none found (all already provider-generic where
+  they discuss the determinism boundary). No changes needed.
+- ⚠ .specify/templates/commands/*.md — directory does not exist in this project; skipped
+- ⚠ README.md, docs/requirements-traceability.md, and this feature's plan.md/research.md
+  do name `google.genai` concretely and accurately describe the system as it exists
+  today (the Groq fallback is not yet implemented). Deliberately NOT updated by this
+  amendment — updating them now would document a provider that doesn't exist in the code
+  yet, which is exactly the kind of undocumented-drift Principle X forbids in the other
+  direction. These are the responsibility of the `/speckit-plan` and `/speckit-implement`
+  steps that actually build the fallback, not this constitution amendment.
 
 Follow-up TODOs: none.
 -->
@@ -66,15 +66,23 @@ happen at replay time.
 
 ### II. The Determinism Boundary Is Architectural, Not Advisory
 
-The replay execution path MUST have no import path to any LLM client, directly or
-transitively. This is enforced two ways: an automated test that fails the build if the
-determinism boundary is violated (e.g., a static import-graph check), and a runtime
-assertion that zero model calls occur during a replay.
+`discovery/` is the only package permitted to import an LLM provider SDK — currently
+`google.genai` (Gemini) and the Groq/OpenAI-compatible client used for a fallback
+provider, and any provider added after either of those. The replay execution path MUST
+have no import path to `discovery/` or to any LLM provider SDK, directly or
+transitively, regardless of how many concrete providers exist. This is enforced two
+ways: an automated test that fails the build if the determinism boundary is violated
+(a static import-graph check against the full list of forbidden provider-SDK module
+prefixes, not one hardcoded name), and a runtime assertion that zero model calls occur
+during a replay.
 
 **Rationale**: "No model in the decision loop during replay" is the core product claim.
 A code review promise is not sufficient for a regulated back-office system — the
 guarantee must be mechanically checked on every build, not remembered by every
-contributor.
+contributor. Naming the current providers illustratively (rather than encoding "no
+`google.genai`" as if that were the whole rule) is what keeps the boundary test correct
+as providers are added or swapped, instead of silently under-enforcing the moment a
+second provider SDK exists.
 
 ### III. Seam-First Design
 
@@ -216,9 +224,9 @@ project, not just a matter of internal consistency between spec and code.
 - Any change touching the replay executor, discovery loop, policy engine, or redactor
   MUST include or update the corresponding load-bearing test from Principle VII before
   the implementation change is accepted.
-- Any change that could plausibly create an import path from the replay executor to an
-  LLM client MUST be caught by the Principle II boundary test; a red boundary test
-  blocks merge unconditionally.
+- Any change that could plausibly create an import path from the replay executor to
+  `discovery/` or to any LLM provider SDK MUST be caught by the Principle II boundary
+  test; a red boundary test blocks merge unconditionally.
 - Every new requirement worked on MUST map to at least one requirement ID in
   `docs/requirements-traceability.md` (Principle XI); the Status column and
   "Where satisfied" evidence are updated as part of the same change, not after.
@@ -264,4 +272,4 @@ Phase 1 design. Any violation must be justified in that plan's Complexity Tracki
 table — an unjustified violation blocks the plan. Reviewers treat this constitution as
 higher authority than convenience, precedent, or reviewer preference.
 
-**Version**: 1.1.0 | **Ratified**: 2026-08-22 | **Last Amended**: 2026-08-22
+**Version**: 1.2.0 | **Ratified**: 2026-08-22 | **Last Amended**: 2026-08-23

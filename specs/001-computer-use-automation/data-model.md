@@ -197,6 +197,8 @@ One recorded model decision (FR-005).
 | `post_observation` | `Observation` | The re-observed state immediately after the action (from `ActionResult.post_observation`), added during US1 implementation — this, not `observation`, is what a step's `Checkpoint.condition` is derived from; a condition built from the pre-action state would be tautologically always-true |
 | `succeeded` | `bool` | Whether the action itself reported success (from `ActionResult.succeeded`) |
 | `expected_postcondition` | `str` | Also becomes part of the recorded `Checkpoint` |
+| `provider` | `str` | Which `DiscoveryLLM` implementation produced this decision — e.g. `"gemini"` or `"groq"`. Added for the LLM-provider-fallback addition (beyond assignment scope, no requirement ID — see research.md): lets a reviewer see exactly when and why a run fell back, strengthening the existing structured-log requirement (FR-032/R5.1) rather than adding new scope. Always `"gemini"` until `GROQ_API_KEY` is set and a fallback actually occurs. |
+| `model` | `str` | The concrete model ID that produced this decision (e.g. `"gemini-flash-latest"`, `"meta-llama/llama-4-scout-17b-16e-instruct"`) — narrower than `provider`, since either provider's model choice can itself change (see the dated model-ID re-pin entries in research.md). |
 
 ### `DiscoveryRun`
 

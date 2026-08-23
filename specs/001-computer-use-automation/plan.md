@@ -27,7 +27,11 @@ package with no database, queue, or orchestration framework — the filesystem i
 **Primary Dependencies**: pydantic v2 (typed core, every boundary — [R2.1, R2.4, R2.5, R2.6]),
 playwright (Python, Chromium headed — the one implemented surface adapter — [R1.4, R1.5, R7.1]),
 google-genai (official unified Google Gen AI SDK, called through one internal client —
-`gemini-2.5-pro` primary / `gemini-2.5-flash` configurable — [R1.2]), fastapi + uvicorn (operator console and mock target
+`gemini-flash-latest` primary / `gemini-flash-lite-latest` configurable — [R1.2]), the Groq
+Python SDK (or `openai` pointed at Groq's base URL — one thin internal client,
+`meta-llama/llama-4-scout-17b-16e-instruct`, active only when `GROQ_API_KEY` is set — a
+fallback provider for operational resilience; maps to no requirement ID, see research.md
+"LLM provider fallback"), fastapi + uvicorn (operator console and mock target
 app, server-rendered — [R6.1–R6.7, R4.4] for the console; [R1.5, N2] for the mock app),
 jinja2 (templates for both FastAPI apps; HTMX loaded from CDN in the console for polling, no
 JS build step — [R6.3]), typer + rich (CLI — [R1.1, R2.7]), pydantic-settings (config from
@@ -47,8 +51,10 @@ VII): artifact schema round-trip [R2.1–R2.8], locator resolution ladder [R3.2]
 [R4.1–R4.3], redactor [R4.4], outcome/recovery classifier [R3.5–R3.8], control-transfer state
 machine [R6.3, R6.7]. Integration tests: full replays against the local mock application
 covering every injected fault, requiring no network and no model access [R3.1, N1]. One
-import-boundary test walks `replay/`'s transitive import graph and fails the build if the
-`google.genai` package or `discovery/` appears in it (Constitution Principle II; supports [R3.1]).
+import-boundary test walks `replay/`'s transitive import graph and fails the build if
+`discovery/` or any LLM provider SDK (`google.genai`, and the Groq/OpenAI-compatible client
+once added) appears in it (Constitution Principle II, amended v1.2.0 to generalize beyond one
+named SDK; supports [R3.1]).
 
 **Target Platform**: Local developer machine / CI runner (Linux or macOS), single process,
 headed Chromium via Playwright (a visible browser window is part of the demonstrated
@@ -91,7 +97,7 @@ technical constraint; see the Traceability Gate below for where they are covered
 | Principle | Check | Status |
 |---|---|---|
 | I. Typed Contracts at Every Boundary | Every cross-module boundary is a named Pydantic v2 model or `typing.Protocol` (Observation, Action, TargetDescriptor, CapabilitySpec, StepSpec, Checkpoint, OutcomeSignature, RecoveryPolicy, ReplayRequest, ReplayResult, PolicyDecision, InterventionRequest, ControlLease); `mypy --strict` gates CI. | PASS |
-| II. Determinism Boundary Is Architectural | `replay/` never imports `discovery/` or `google.genai`; enforced by an import-graph test plus a runtime zero-model-calls guard during replay. | PASS |
+| II. Determinism Boundary Is Architectural | `replay/` never imports `discovery/` or any LLM provider SDK (`google.genai`, and the Groq/OpenAI-compatible client used by the fallback); enforced by an import-graph test against the full forbidden-SDK list plus a runtime zero-model-calls guard during replay. | PASS |
 | III. Seam-First Design | `surface/` defines one `SurfaceAdapter` Protocol; Playwright is the only implemented adapter; a second, documented-but-unimplemented desktop adapter class proves the seam holds without building desktop support. | PASS |
 | IV. One Choke Point Per Cross-Cutting Concern | One `authorize()` call wraps the surface adapter for both discovery and replay; one `redact()` function runs inside the structlog processor chain and inside artifact/evidence writers. | PASS |
 | V. Secrets/Regulated Data Never at Rest | Redaction applied before write, not as cleanup; artifacts reference secrets symbolically and resolve from environment variables at execution time. | PASS |
@@ -122,7 +128,7 @@ Structure above, and in `contracts/*.md`; this table is the single roll-up.
 | ID | Covered by |
 |---|---|
 | R1.1 | `cli/main.py` (`discover` command); `contracts/cli.md` (`cua discover --goal --target-url`) |
-| R1.2 | `discovery/llm_client.py`, `discovery/loop.py`, `discovery/prompts/` |
+| R1.2 | `discovery/llm_client.py`, `discovery/loop.py`, `discovery/prompts/`. (`discovery/groq_client.py`, `discovery/fallback_client.py`, `discovery/target_resolution.py` are an additional resilience layer over this same requirement — a fallback provider for when Gemini is unavailable — not something R1.2 itself requires; they map to no separate ID. See research.md "LLM provider fallback.") |
 | R1.3 | `discovery/loop.py` (stopping conditions); Technical Context → Performance Goals |
 | R1.4 | `surface/protocol.py`, `surface/playwright_adapter.py`, `discovery/loop.py` |
 | R1.5 | `surface/playwright_adapter.py` (a11y-first); `mock_target/app.py` (hostile markup it must work against) |
@@ -223,14 +229,22 @@ src/cua/
 │   ├── models.py               # ControlLease, Session (incl. InterventionRequest per data-model.md) [R6.1, R6.2, R6.7]
 │   └── lease.py                 # acquire/release/transfer, enforced by surface adapter [R6.3, R6.4, R6.5, R6.6, R6.7]
 │
-├── discovery/                # ONLY package permitted to import the LLM client (Constitution II) [R1.2]
-│   ├── llm_client.py           # Thin google-genai SDK wrapper (single swap point) [R1.2]
+├── discovery/                # ONLY package permitted to import an LLM provider SDK (Constitution II) [R1.2]
+│   ├── llm_client.py           # Thin google-genai SDK wrapper, the DiscoveryLLM Protocol [R1.2]
+│   ├── groq_client.py            # Thin Groq/OpenAI-compatible SDK wrapper — fallback provider,
+│   │                               # active only when GROQ_API_KEY is set; maps to no
+│   │                               # requirement ID (beyond assignment scope, see research.md)
+│   ├── fallback_client.py         # FallbackLLMClient — sticky per-run fallback orchestration,
+│   │                               # itself a DiscoveryLLM; no requirement ID (see above)
+│   ├── target_resolution.py       # element_ref -> TargetDescriptor reconstruction, shared by
+│   │                               # llm_client.py and groq_client.py, extracted so it is not
+│   │                               # duplicated between the two provider clients
 │   ├── loop.py                  # observe → decide → act loop, stopping conditions [R1.2, R1.3, R1.4, R5.1, N1]
 │   ├── distill.py                 # discovery run → CapabilitySpec artifact [R2.1, R2.8]
 │   └── prompts/                    # versioned prompt files, not inline strings [R1.2]
 │       └── discovery_v1.md
 │
-├── replay/                   # Imports NONE of discovery/ or google.genai (Constitution II) [R3.1]
+├── replay/                   # Imports NONE of discovery/ or any LLM provider SDK (Constitution II) [R3.1]
 │   ├── executor.py             # deterministic step executor [R3.1, R3.3, R3.4]
 │   ├── resolver.py               # locator ladder resolution (ranked signals, drift detection) [R3.2, R7.2]
 │   └── classify.py                # outcome/recovery/hard-failure classification [R3.5, R3.6, R3.7, R3.8]

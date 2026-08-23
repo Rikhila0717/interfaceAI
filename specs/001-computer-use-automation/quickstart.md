@@ -10,6 +10,10 @@ and `contracts/` for the shapes referenced below. Commands assume the CLI contra
 - `GEMINI_API_KEY` set in the environment (copy `.env.example` to `.env` and fill it in) —
   required only for `cua discover`; every other command runs with no network and no model
   access (Constitution II).
+- `GROQ_API_KEY` (optional): enables an automatic fallback to Groq
+  (`meta-llama/llama-4-scout-17b-16e-instruct`) if Gemini becomes unavailable mid-run —
+  operational resilience, maps to no requirement ID, see research.md "LLM provider fallback".
+  Every step below works identically with or without it set.
 - `uv sync` then `uv run playwright install chromium` (one-time browser download).
 
 ## 1. Run without any live/external service

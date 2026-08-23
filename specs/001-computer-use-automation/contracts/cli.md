@@ -14,7 +14,7 @@ cua discover --goal "look up member 12345 and read their current savings balance
              --name lookup-member-balance \
              [--institution variant-a] \
              [--max-steps 40] [--timeout-seconds 300] \
-             [--model gemini-2.5-pro | gemini-2.5-flash]
+             [--model gemini-flash-latest | gemini-flash-lite-latest]
 ```
 
 - `--goal` (required): natural-language goal (FR-001).
@@ -25,11 +25,19 @@ cua discover --goal "look up member 12345 and read their current savings balance
   (spec Clarification Q1: name is operator-supplied or operator-confirmed, never silent).
 - `--institution`: which mock console variant to run against (default: the first/primary).
 - `--max-steps`, `--timeout-seconds`: stopping-condition budgets (FR-003).
-- `--model`: overrides the default discovery model.
+- `--model`: overrides the default discovery model (Gemini; see `--fallback-model` below for
+  the Groq side).
 - **Output**: run ID, final `stop_reason`, and — on `goal_reached` — the path to the new draft
   artifact YAML. Exit code 0 only on `goal_reached`; nonzero otherwise, with `stop_reason`
-  printed to stderr.
+  printed to stderr. `evidence/runs/<run_id>/log.jsonl`'s `decision` events record which
+  provider/model produced each decision (see data-model.md `DiscoveryDecision`).
 - **Requires**: `GEMINI_API_KEY` in the environment (never in the artifact or logs).
+- **Optional — LLM provider fallback** (maps to no requirement ID; operational resilience
+  addition, see research.md "LLM provider fallback"): if `GROQ_API_KEY` is also set, a Gemini
+  failure (not a normal action failure — an actual provider-level error, after Gemini's own
+  retry is exhausted) falls back to Groq (`meta-llama/llama-4-scout-17b-16e-instruct` by
+  default, `--fallback-model` to override) for the remainder of that run. Absent
+  `GROQ_API_KEY`, `cua discover` behaves exactly as it does today — Gemini-only, no fallback.
 
 ## `cua capabilities list`
 
