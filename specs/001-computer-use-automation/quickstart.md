@@ -60,15 +60,28 @@ boundary made observable (Constitution II), not just asserted.
 
 ## 5. Exceptional-state replay (spec SC-003, D7)
 
+`lookup-member-balance`'s recorded step always types the literal `"12345"` — it declares no
+`input_parameters`, so `--param member_id=...` has no placeholder to substitute into and is a
+no-op for this artifact (a discovered flow records literal typed values unless an operator
+explicitly parameterizes it at distill time; see `/REPORT.md` Safety). To see an exceptional
+state with this artifact, use `--fault` on the mock server instead — `no_such_member` makes
+the declared `savings_balance` output genuinely unresolvable regardless of which ID was
+searched:
+
 ```bash
-uv run cua replay lookup-member-balance --param member_id=99999   # triggers no_such_member naturally
-uv run cua serve-mock --institution variant_a --port 8000 --fault validation_error &   # separate faulted session for the sub-account flow
+uv run cua serve-mock --institution variant_a --port 8000 --fault no_such_member &
+uv run cua replay lookup-member-balance
 ```
 
-Expected: the no-such-member case returns `status: business_outcome`, `code: MEMBER_NOT_FOUND`
-— not an error/crash. Repeat against each of the six injected faults (`contracts/mock-target-app.md`)
-against whichever capability exercises that fault, and confirm each resolves to exactly one of
-`success` / `business_outcome` / `hard_failure`, never an unclassified exception.
+Expected: since this artifact declares no `known_outcomes`, the mismatch is unclassified and
+the run raises a real `InterventionRequest` rather than silently mis-reporting success — see
+step 6 for resolving it via the operator console (this is exactly what
+`evidence/runs/replay-e9c02bee/` shows). All six injected faults
+(`contracts/mock-target-app.md`) and the `success`/`business_outcome`/`hard_failure`
+classification they resolve to (using hand-authored specs that *do* declare matching
+`known_outcomes`) are exercised without a model or a human in the loop by
+`tests/integration/test_replay_faults.py` — run `uv run pytest tests/integration/test_replay_faults.py -v`
+to see all of them pass against the real, live mock console.
 
 ## 6. Human escalation and handoff (spec SC-004, User Story 4)
 
