@@ -411,8 +411,10 @@ story, plus final traceability bookkeeping.
   escalated to a real, separately-running operator console and resolved there.
 - [ ] T070 Confirm the repository is hosted publicly before submission. Satisfies D8 — the one
   ID `plan.md`'s Traceability Gate reports as having no code-level component; this task is
-  its only coverage. **Not completed**: no git remote is configured, and hosting/pushing is an
-  action for the repository owner, not something taken unilaterally — see `/REPORT.md` Cuts.
+  its only coverage. **Not completed**: `origin` (github.com/Rikhila0717/interfaceAI) is now
+  configured, but `main` has never been pushed there, so the repo isn't actually hosted yet.
+  Pushing is an action for the repository owner, not something taken unilaterally — see
+  `/REPORT.md` Cuts.
 - [X] T071 Update every row's Status column and "Where satisfied" evidence in
   `docs/requirements-traceability.md` to reflect what actually landed, citing the file/module
   or evidence path for each (Constitution Principle XI — a row is not done without evidence).
