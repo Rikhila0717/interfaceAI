@@ -1,0 +1,430 @@
+{
+  "run_id": "replay-3015decc",
+  "step_index": 5,
+  "url": "http://localhost:8000/",
+  "elements": [
+    {
+      "frame_path": [
+        "topFrame"
+      ],
+      "role": "table",
+      "accessible_name": "CASCADE VALLEY FCU :: Teller Workstation\tLogged in as: teller07",
+      "bounds": {
+        "x": 0.0,
+        "y": 0.0,
+        "width": 1280.0,
+        "height": 29.5
+      },
+      "attributes": {
+        "id": "",
+        "name": "",
+        "text": "CASCADE VALLEY FCU :: Teller Workstation\tLogged in as: teller07",
+        "tag": "table",
+        "value": ""
+      }
+    },
+    {
+      "frame_path": [
+        "topFrame"
+      ],
+      "role": "row",
+      "accessible_name": "CASCADE VALLEY FCU :: Teller Workstation\tLogged in as: teller07",
+      "bounds": {
+        "x": 0.0,
+        "y": 0.0,
+        "width": 1280.0,
+        "height": 29.5
+      },
+      "attributes": {
+        "id": "",
+        "name": "",
+        "text": "CASCADE VALLEY FCU :: Teller Workstation\tLogged in as: teller07",
+        "tag": "tr",
+        "value": ""
+      }
+    },
+    {
+      "frame_path": [
+        "topFrame"
+      ],
+      "role": "cell",
+      "accessible_name": "CASCADE VALLEY FCU :: Teller Workstation",
+      "bounds": {
+        "x": 0.0,
+        "y": 0.0,
+        "width": 971.1328125,
+        "height": 29.5
+      },
+      "attributes": {
+        "id": "",
+        "name": "",
+        "text": "CASCADE VALLEY FCU :: Teller Workstation",
+        "tag": "td",
+        "value": ""
+      }
+    },
+    {
+      "frame_path": [
+        "topFrame"
+      ],
+      "role": "cell",
+      "accessible_name": "Logged in as: teller07",
+      "bounds": {
+        "x": 971.1328125,
+        "y": 0.0,
+        "width": 308.8671875,
+        "height": 29.5
+      },
+      "attributes": {
+        "id": "",
+        "name": "",
+        "text": "Logged in as: teller07",
+        "tag": "td",
+        "value": ""
+      }
+    },
+    {
+      "frame_path": [
+        "contentFrame"
+      ],
+      "role": "button",
+      "accessible_name": "Start New Sub-Account",
+      "bounds": {
+        "x": 14.0,
+        "y": 312.0,
+        "width": 154.546875,
+        "height": 21.5
+      },
+      "attributes": {
+        "id": "",
+        "name": "",
+        "text": "",
+        "tag": "input",
+        "value": "Start New Sub-Account"
+      }
+    },
+    {
+      "frame_path": [
+        "contentFrame"
+      ],
+      "role": "table",
+      "accessible_name": "Member Name:\tCasey Nguyen\nMember Number:\t67890",
+      "bounds": {
+        "x": 8.0,
+        "y": 69.0,
+        "width": 1264.0,
+        "height": 75.0
+      },
+      "attributes": {
+        "id": "",
+        "name": "",
+        "text": "Member Name:\tCasey Nguyen\nMember Number:\t67890",
+        "tag": "table",
+        "value": ""
+      }
+    },
+    {
+      "frame_path": [
+        "contentFrame"
+      ],
+      "role": "table",
+      "accessible_name": "Member Name:\tCasey Nguyen\nMember Number:\t67890",
+      "bounds": {
+        "x": 16.0,
+        "y": 77.0,
+        "width": 240.3203125,
+        "height": 59.0
+      },
+      "attributes": {
+        "id": "",
+        "name": "",
+        "text": "Member Name:\tCasey Nguyen\nMember Number:\t67890",
+        "tag": "table",
+        "value": ""
+      }
+    },
+    {
+      "frame_path": [
+        "contentFrame"
+      ],
+      "role": "table",
+      "accessible_name": null,
+      "bounds": {
+        "x": 8.0,
+        "y": 144.0,
+        "width": 1264.0,
+        "height": 162.0
+      },
+      "attributes": {
+        "id": "",
+        "name": "",
+        "text": "",
+        "tag": "table",
+        "value": ""
+      }
+    },
+    {
+      "frame_path": [
+        "contentFrame"
+      ],
+      "role": "table",
+      "accessible_name": null,
+      "bounds": {
+        "x": 8.0,
+        "y": 306.0,
+        "width": 166.546875,
+        "height": 33.5
+      },
+      "attributes": {
+        "id": "",
+        "name": "",
+        "text": "",
+        "tag": "table",
+        "value": ""
+      }
+    },
+    {
+      "frame_path": [
+        "contentFrame"
+      ],
+      "role": "row",
+      "accessible_name": "Member Name:\tCasey Nguyen\nMember Number:\t67890",
+      "bounds": {
+        "x": 9.0,
+        "y": 70.0,
+        "width": 1262.0,
+        "height": 73.0
+      },
+      "attributes": {
+        "id": "",
+        "name": "",
+        "text": "Member Name:\tCasey Nguyen\nMember Number:\t67890",
+        "tag": "tr",
+        "value": ""
+      }
+    },
+    {
+      "frame_path": [
+        "contentFrame"
+      ],
+      "role": "row",
+      "accessible_name": "Member Name:\tCasey Nguyen",
+      "bounds": {
+        "x": 18.0,
+        "y": 79.0,
+        "width": 236.3203125,
+        "height": 26.5
+      },
+      "attributes": {
+        "id": "",
+        "name": "",
+        "text": "Member Name:\tCasey Nguyen",
+        "tag": "tr",
+        "value": ""
+      }
+    },
+    {
+      "frame_path": [
+        "contentFrame"
+      ],
+      "role": "row",
+      "accessible_name": "Member Number:\t67890",
+      "bounds": {
+        "x": 18.0,
+        "y": 107.5,
+        "width": 236.3203125,
+        "height": 26.5
+      },
+      "attributes": {
+        "id": "",
+        "name": "",
+        "text": "Member Number:\t67890",
+        "tag": "tr",
+        "value": ""
+      }
+    },
+    {
+      "frame_path": [
+        "contentFrame"
+      ],
+      "role": "row",
+      "accessible_name": null,
+      "bounds": {
+        "x": 10.0,
+        "y": 146.0,
+        "width": 1260.0,
+        "height": 158.0
+      },
+      "attributes": {
+        "id": "",
+        "name": "",
+        "text": "",
+        "tag": "tr",
+        "value": ""
+      }
+    },
+    {
+      "frame_path": [
+        "contentFrame"
+      ],
+      "role": "row",
+      "accessible_name": null,
+      "bounds": {
+        "x": 10.0,
+        "y": 308.0,
+        "width": 162.546875,
+        "height": 29.5
+      },
+      "attributes": {
+        "id": "",
+        "name": "",
+        "text": "",
+        "tag": "tr",
+        "value": ""
+      }
+    },
+    {
+      "frame_path": [
+        "contentFrame"
+      ],
+      "role": "cell",
+      "accessible_name": "Member Name:\tCasey Nguyen\nMember Number:\t67890",
+      "bounds": {
+        "x": 9.0,
+        "y": 70.0,
+        "width": 1262.0,
+        "height": 73.0
+      },
+      "attributes": {
+        "id": "",
+        "name": "",
+        "text": "Member Name:\tCasey Nguyen\nMember Number:\t67890",
+        "tag": "td",
+        "value": ""
+      }
+    },
+    {
+      "frame_path": [
+        "contentFrame"
+      ],
+      "role": "cell",
+      "accessible_name": "Member Name:",
+      "bounds": {
+        "x": 18.0,
+        "y": 79.0,
+        "width": 132.5625,
+        "height": 26.5
+      },
+      "attributes": {
+        "id": "",
+        "name": "",
+        "text": "Member Name:",
+        "tag": "td",
+        "value": ""
+      }
+    },
+    {
+      "frame_path": [
+        "contentFrame"
+      ],
+      "role": "cell",
+      "accessible_name": "Casey Nguyen",
+      "bounds": {
+        "x": 152.5625,
+        "y": 79.0,
+        "width": 101.7578125,
+        "height": 26.5
+      },
+      "attributes": {
+        "id": "",
+        "name": "",
+        "text": "Casey Nguyen",
+        "tag": "td",
+        "value": ""
+      }
+    },
+    {
+      "frame_path": [
+        "contentFrame"
+      ],
+      "role": "cell",
+      "accessible_name": "Member Number:",
+      "bounds": {
+        "x": 18.0,
+        "y": 107.5,
+        "width": 132.5625,
+        "height": 26.5
+      },
+      "attributes": {
+        "id": "",
+        "name": "",
+        "text": "Member Number:",
+        "tag": "td",
+        "value": ""
+      }
+    },
+    {
+      "frame_path": [
+        "contentFrame"
+      ],
+      "role": "cell",
+      "accessible_name": "67890",
+      "bounds": {
+        "x": 152.5625,
+        "y": 107.5,
+        "width": 101.7578125,
+        "height": 26.5
+      },
+      "attributes": {
+        "id": "",
+        "name": "",
+        "text": "67890",
+        "tag": "td",
+        "value": ""
+      }
+    },
+    {
+      "frame_path": [
+        "contentFrame"
+      ],
+      "role": "cell",
+      "accessible_name": null,
+      "bounds": {
+        "x": 10.0,
+        "y": 146.0,
+        "width": 1260.0,
+        "height": 158.0
+      },
+      "attributes": {
+        "id": "",
+        "name": "",
+        "text": "",
+        "tag": "td",
+        "value": ""
+      }
+    },
+    {
+      "frame_path": [
+        "contentFrame"
+      ],
+      "role": "cell",
+      "accessible_name": null,
+      "bounds": {
+        "x": 10.0,
+        "y": 308.0,
+        "width": 162.546875,
+        "height": 29.5
+      },
+      "attributes": {
+        "id": "",
+        "name": "",
+        "text": "",
+        "tag": "td",
+        "value": ""
+      }
+    }
+  ],
+  "screenshot_ref": "evidence/runs/replay-3015decc/step_0005.png",
+  "state_hash": "8650e9f635e9e90467467d277be155ce18511e9c8e16d5b92ffcd5b025ff43ef",
+  "captured_at": "2026-08-23T20:14:09.326320Z"
+}

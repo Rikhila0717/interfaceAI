@@ -1,0 +1,13 @@
+{
+  "status": "success",
+  "outputs": {
+    "checking_balance": "220.10"
+  },
+  "drift_warnings": [
+    {
+      "step_index": 2,
+      "expected_signal_rank": 1,
+      "matched_signal_rank": 4
+    }
+  ]
+}

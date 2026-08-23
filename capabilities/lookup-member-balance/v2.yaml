@@ -1,0 +1,103 @@
+name: lookup-member-balance
+version: 2
+schema_version: '1.0'
+content_hash: sha256:ddef72477a7fc46dfe6d6d209ac2c3ec429552ce053d0f16f3e24cfe7ce5a2f8
+review_state: draft
+source_application: mock-legacy-cu-console
+source_application_version: variant_a@1.0
+goal_description: look up member 12345 and read their current savings balance
+steps:
+- index: 0
+  action_template:
+    kind: navigate
+    url: http://localhost:8000/
+  checkpoint:
+    description: Reached the entry point (http://localhost:8000/).
+    condition:
+      kind: url_matches
+      target_label: null
+      signals_ref: null
+      value: http://localhost:8000/
+  human_confirmed_when_recorded: false
+- index: 1
+  action_template:
+    kind: type
+    target:
+      label: textbox element (e5)
+      signals:
+      - kind: css_fallback
+        value: '[name=''memberId'']'
+        robustness_rank: 2
+      - kind: role_and_text
+        value: 'textbox:'
+        robustness_rank: 4
+      - kind: role_and_text
+        value: 'input:'
+        robustness_rank: 5
+      frame_path:
+      - contentFrame
+    value: '12345'
+  checkpoint:
+    description: The Member ID input box contains '12345'.
+    condition:
+      kind: url_matches
+      target_label: null
+      signals_ref: null
+      value: http://localhost:8000/
+  human_confirmed_when_recorded: false
+- index: 2
+  action_template:
+    kind: click
+    target:
+      label: Search
+      signals:
+      - kind: accessible_name
+        value: Search
+        robustness_rank: 1
+      - kind: role_and_text
+        value: 'button:'
+        robustness_rank: 4
+      - kind: role_and_text
+        value: 'input:'
+        robustness_rank: 5
+      frame_path:
+      - contentFrame
+  checkpoint:
+    description: The member detail and account balances for member 12345 are displayed
+      on screen.
+    condition:
+      kind: url_matches
+      target_label: null
+      signals_ref: null
+      value: http://localhost:8000/
+  human_confirmed_when_recorded: false
+input_parameters: []
+outputs:
+- name: savings_balance
+  type: string
+  description: 'Captured by discovery run (observed at discovery time: ''4,231.09'')'
+  source:
+    label: 4,231.09
+    signals:
+    - kind: accessible_name
+      value: 4,231.09
+      robustness_rank: 1
+    - kind: role_and_text
+      value: cell:4,231.09
+      robustness_rank: 3
+    frame_path:
+    - contentFrame
+    - balancesFrame
+success_condition:
+  description: Looked up member 12345 and retrieved their current savings balance
+    of 4,231.09.
+  condition:
+    kind: url_matches
+    target_label: null
+    signals_ref: null
+    value: http://localhost:8000/
+known_outcomes: []
+recovery_policies: []
+created_at: '2026-08-23T19:49:34.249737Z'
+approved_at: null
+approved_by: null

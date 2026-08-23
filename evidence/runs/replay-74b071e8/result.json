@@ -1,0 +1,7 @@
+{
+  "status": "success",
+  "outputs": {
+    "checking_balance": "220.10"
+  },
+  "drift_warnings": []
+}

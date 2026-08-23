@@ -1,0 +1,7 @@
+{
+  "status": "hard_failure",
+  "failed_step_index": 2,
+  "expected": "output 'checking_balance' resolvable",
+  "observed": "no matching element",
+  "error": "aborted by operator: Testing with forced fault"
+}
