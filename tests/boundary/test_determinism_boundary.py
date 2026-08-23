@@ -1,8 +1,8 @@
-"""Guards Constitution Principle II: the replay execution path must have no import path —
-direct or transitive — to `discovery/` or the `google-genai` client. Static and AST-based:
-it walks `import`/`from ... import` statements without executing any code, so it also
-catches an import that would only fire at runtime inside a function body, not just
-module-level imports."""
+"""Guards Constitution Principle II (v1.2.0): the replay execution path must have no import
+path — direct or transitive — to `discovery/` or any LLM provider SDK, not just one hardcoded
+name. Static and AST-based: it walks `import`/`from ... import` statements without executing
+any code, so it also catches an import that would only fire at runtime inside a function
+body, not just module-level imports."""
 
 from __future__ import annotations
 
@@ -10,7 +10,15 @@ import ast
 from pathlib import Path
 
 SRC_ROOT = Path(__file__).resolve().parents[2] / "src"
-FORBIDDEN_PREFIXES: tuple[str, ...] = ("google.genai", "google_genai", "cua.discovery")
+# Every currently-forbidden provider-SDK module prefix, not one hardcoded name — `groq` was
+# added alongside `discovery/groq_client.py` (beyond-assignment-scope LLM-provider-fallback
+# addition, see research.md "LLM provider fallback"), the second SDK `discovery/` imports.
+FORBIDDEN_PREFIXES: tuple[str, ...] = (
+    "google.genai",
+    "google_genai",
+    "groq",
+    "cua.discovery",
+)
 
 
 def _cua_module_files(dotted: str) -> list[Path]:
@@ -98,4 +106,6 @@ def test_scanner_actually_detects_a_forbidden_import() -> None:
     needs no network/model access and doesn't require ever writing a poison file to disk."""
     assert _violations({"cua.discovery.llm_client"}) == ["cua.discovery.llm_client"]
     assert _violations({"google.genai.client"}) == ["google.genai.client"]
+    assert _violations({"groq"}) == ["groq"]
+    assert _violations({"groq.types.chat"}) == ["groq.types.chat"]
     assert _violations({"cua.policy.engine", "cua.surface.protocol"}) == []

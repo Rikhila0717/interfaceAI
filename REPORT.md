@@ -195,9 +195,10 @@ Closing this needs declaring secret fields *before* the run starts (a future
 ## Cuts
 
 - **D8 (public git repository) is outstanding and cannot be completed by this assistant
-  unilaterally.** No git remote is configured; hosting the repository publicly and pushing to
-  it is an action for the repository owner, not something taken without explicit
-  authorization. Every other deliverable (D1–D7) is committed and evidenced.
+  unilaterally.** `origin` (github.com/Rikhila0717/interfaceAI) is configured, but `main` has
+  never been pushed; hosting the repository publicly and pushing to it is an action for the
+  repository owner, not something taken without explicit authorization. Every other
+  deliverable (D1–D7) is committed and evidenced.
 - **Per-step checkpoints are structural (post-action URL), not semantic, and this mock is a
   `<frameset>` app where the top-level URL never changes.** `distill.py::_step_from_decision()`
   deliberately builds each `Checkpoint` from `url_matches(post_observation.url)` — precise for
@@ -235,3 +236,26 @@ Closing this needs declaring secret fields *before* the run starts (a future
   the listed verbs (e.g. a plain icon button with no text) would be misclassified as safe. A
   broader semantic classifier is a natural extension, not built now, consistent with
   Constitution IX (no abstraction beyond what a requirement demands).
+- **The Groq LLM-provider fallback (`discovery/groq_client.py`, `discovery/fallback_client.py`)
+  is a deliberate, beyond-assignment-scope addition — it maps to no requirement ID in
+  `docs/requirements-traceability.md`, the same way the capability-catalog stretch goal is
+  handled, and was never folded into R1.2's row as if the brief required it.** It was added
+  after repeated manual testing hit both a transient Gemini `503` (server overloaded) and a
+  fully-exhausted `429` free-tier quota in the same session — a real operational-resilience
+  gap, not a hypothetical one. When `GROQ_API_KEY` is set, `cua discover` wraps the existing
+  Gemini `LLMClient` and a new `GroqLLMClient` (`meta-llama/llama-4-scout-17b-16e-instruct`,
+  chosen over the `openai/gpt-oss-*` family specifically for vision support, since the system
+  sends a screenshot as supporting context per FR-004) in a `FallbackLLMClient`, all three
+  satisfying the same `DiscoveryLLM` Protocol — `discovery/loop.py` and
+  `cli/main.py::discover()` needed no changes to their call sites. Fallback is STICKY per run
+  (once Gemini fails once, the rest of that run stays on Groq) and triggers only on a genuine
+  `google.genai.errors.ServerError`/`ClientError` — after Gemini's own internal
+  `tenacity`-based retry is already exhausted — never a bare `except Exception`, so a bug in
+  our own code is never silently rerouted and masked. Absent `GROQ_API_KEY`, `cua discover`
+  behaves exactly as it did before this addition. Constitution Principle II was amended to
+  v1.2.0 first, generalizing its forbidden-import enforcement from naming `google.genai`
+  specifically to any LLM provider SDK, since `discovery/` now genuinely has two. Verified by
+  `tests/unit/test_fallback_client.py` (five cases: falls back on a real `ServerError`,
+  stickiness across later calls, primary used throughout when it never fails, `FinishDecision`
+  carries `provider`/`model` through a fallback, and a non-provider exception is never
+  swallowed) plus the full existing suite and `mypy --strict`/`ruff check`, all passing.

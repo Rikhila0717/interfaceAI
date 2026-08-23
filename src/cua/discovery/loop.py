@@ -16,7 +16,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from cua.control.lease import LeaseStore
 from cua.control.models import InterventionRequest
-from cua.discovery.llm_client import DiscoveryLLM, FinishDecision
+from cua.discovery.llm_client import DEFAULT_MODEL, DiscoveryLLM, FinishDecision
 from cua.evidence.writer import EvidenceWriter
 from cua.policy.engine import authorize
 from cua.policy.models import AllowlistConfig, RiskClass
@@ -79,6 +79,12 @@ class DiscoveryDecision(BaseModel):
     `safe_reversible` action (no confirmation is required or sought). `distill.py` copies
     this into `StepSpec.human_confirmed_when_recorded` (spec FR-030), so a risky step baked
     into an artifact accurately reflects whether it was really confirmed at recording time."""
+    provider: str = "gemini"
+    """Which `DiscoveryLLM` implementation produced this decision — beyond-assignment-scope
+    LLM-provider-fallback addition (see research.md, data-model.md), copied straight from
+    `turn.provider` below. Always `"gemini"` until `GROQ_API_KEY` is set and a fallback
+    actually occurs."""
+    model: str = DEFAULT_MODEL
 
 
 class DiscoveryRun(BaseModel):
@@ -229,7 +235,11 @@ def run_discovery(
 
         if isinstance(turn, FinishDecision):
             evidence.log_event(
-                "goal_declared_finished", step_index=step_index, summary=turn.summary
+                "goal_declared_finished",
+                step_index=step_index,
+                summary=turn.summary,
+                provider=turn.provider,
+                model=turn.model,
             )
             finish = turn
             stop_reason = "goal_reached"
@@ -276,6 +286,8 @@ def run_discovery(
             succeeded=result.succeeded,
             risk_class=policy_decision.risk_class,
             human_confirmed=human_confirmed,
+            provider=turn.provider,
+            model=turn.model,
         )
         decisions.append(decision)
         evidence.log_event(
@@ -285,6 +297,8 @@ def run_discovery(
             reasoning=turn.reasoning,
             expected_postcondition=turn.expected_postcondition,
             succeeded=result.succeeded,
+            provider=turn.provider,
+            model=turn.model,
         )
         history_summary += "\n" + _summarize_decision(decision)
         step_index += 1

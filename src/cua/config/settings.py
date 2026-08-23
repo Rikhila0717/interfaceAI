@@ -18,6 +18,10 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 
     gemini_api_key: str | None = Field(default=None, validation_alias="GEMINI_API_KEY")
+    groq_api_key: str | None = Field(default=None, validation_alias="GROQ_API_KEY")
+    """Beyond-assignment-scope (see research.md "LLM provider fallback"): absence means no
+    fallback is configured — `cua discover` still works Gemini-only, exactly like
+    `gemini_api_key`'s existing absence behavior, never a crash."""
     allowlist_config_path: Path = Field(
         default=Path("config/allowlist.yaml"), validation_alias="CUA_ALLOWLIST_CONFIG_PATH"
     )

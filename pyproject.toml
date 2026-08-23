@@ -16,6 +16,7 @@ dependencies = [
     "pydantic-settings",
     "structlog",
     "pyyaml",
+    "groq>=1.6.0",
 ]
 
 [project.scripts]

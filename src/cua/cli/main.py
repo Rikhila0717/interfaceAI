@@ -22,7 +22,10 @@ from cua.config.settings import get_settings
 from cua.console.app import create_app as create_console_app
 from cua.control.lease import LeaseStore
 from cua.discovery.distill import distill
-from cua.discovery.llm_client import DEFAULT_MODEL, LLMClient
+from cua.discovery.fallback_client import FallbackLLMClient
+from cua.discovery.groq_client import DEFAULT_MODEL as GROQ_DEFAULT_MODEL
+from cua.discovery.groq_client import GroqLLMClient
+from cua.discovery.llm_client import DEFAULT_MODEL, DiscoveryLLM, LLMClient
 from cua.discovery.loop import run_discovery
 from cua.evidence.writer import EvidenceWriter
 from cua.mock_target.app import create_app
@@ -90,6 +93,14 @@ def discover(
     max_steps: int = typer.Option(40, help="Step budget."),
     timeout_seconds: int = typer.Option(300, help="Wall-clock timeout."),
     model: str | None = typer.Option(None, help="Override the default discovery model."),
+    fallback_model: str | None = typer.Option(
+        None,
+        "--fallback-model",
+        help=(
+            "Override the default Groq fallback model (only used if GROQ_API_KEY is set; "
+            "beyond assignment scope, see research.md)."
+        ),
+    ),
 ) -> None:
     """Run an LLM-driven discovery goal against a live target (User Story 1)."""
     settings = get_settings()
@@ -109,7 +120,15 @@ def discover(
     run_id = f"discover-{uuid.uuid4().hex[:8]}"
     evidence = EvidenceWriter(EVIDENCE_DIR, run_id=run_id)
     policy_config = settings.load_allowlist()
-    llm_client = LLMClient(api_key=settings.gemini_api_key, model=model or DEFAULT_MODEL)
+    gemini_client = LLMClient(api_key=settings.gemini_api_key, model=model or DEFAULT_MODEL)
+    llm_client: DiscoveryLLM = gemini_client
+    if settings.groq_api_key:
+        # Beyond assignment scope (maps to no requirement ID — see research.md "LLM
+        # provider fallback"). Absent GROQ_API_KEY, behavior is unchanged: Gemini-only.
+        groq_client = GroqLLMClient(
+            api_key=settings.groq_api_key, model=fallback_model or GROQ_DEFAULT_MODEL
+        )
+        llm_client = FallbackLLMClient(primary=gemini_client, secondary=groq_client)
     lease_store = LeaseStore(EVIDENCE_DIR)
 
     console.print(f"[cyan]Starting discovery run {run_id}...[/cyan]")

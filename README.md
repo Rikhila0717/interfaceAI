@@ -32,7 +32,8 @@ cp .env.example .env
 
 | Variable | Required for | Notes |
 |---|---|---|
-| `GEMINI_API_KEY` | `cua discover` only | Every other command — `replay`, `serve-mock`, `serve-console`, `capabilities list/show/approve`, `evidence show` — runs with **no network and no model access** (Constitution Principle II, enforced by a static import-boundary test: `replay/` can never import `discovery/` or `google.genai`). |
+| `GEMINI_API_KEY` | `cua discover` only | Every other command — `replay`, `serve-mock`, `serve-console`, `capabilities list/show/approve`, `evidence show` — runs with **no network and no model access** (Constitution Principle II, enforced by a static import-boundary test: `replay/` can never import `discovery/` or any LLM provider SDK). |
+| `GROQ_API_KEY` | optional, `cua discover` only | Beyond assignment scope, maps to no requirement ID (see `research.md` "LLM provider fallback"). If set, a genuine Gemini provider-level failure falls back to Groq (`meta-llama/llama-4-scout-17b-16e-instruct`) for the rest of that run. Absent, `cua discover` behaves exactly as it does with `GEMINI_API_KEY` alone. |
 | `CUA_ALLOWLIST_CONFIG_PATH` | everything | Path to the policy allowlist YAML. Defaults to `config/allowlist.yaml` (shipped, scoped to the bundled mock console) if unset. |
 
 No real credentials, no real personal data, anywhere in this repository — the target

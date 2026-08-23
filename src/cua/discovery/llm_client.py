@@ -20,6 +20,7 @@ from google import genai
 from google.genai import types
 from pydantic import BaseModel, ConfigDict
 
+from cua.discovery.target_resolution import current_value, resolve_target
 from cua.surface.protocol import (
     Action,
     ClickAction,
@@ -29,7 +30,6 @@ from cua.surface.protocol import (
     ReadAction,
     SelectAction,
     TargetDescriptor,
-    TargetSignal,
     TypeAction,
     WaitAction,
     WaitCondition,
@@ -58,6 +58,12 @@ class ActionDecision(BaseModel):
     action: Action
     reasoning: str
     expected_postcondition: str
+    provider: str = "gemini"
+    """Which `DiscoveryLLM` implementation produced this decision — beyond-assignment-scope
+    LLM-provider-fallback addition (see research.md), copied onto `DiscoveryDecision` by
+    `discovery/loop.py` (data-model.md). Defaults to `"gemini"` so every pre-existing call
+    site building an `ActionDecision` directly (tests, fixtures) keeps working unchanged."""
+    model: str = DEFAULT_MODEL
 
 
 class FinishDecision(BaseModel):
@@ -76,6 +82,8 @@ class FinishDecision(BaseModel):
     output_sources: dict[str, TargetDescriptor]
     observed_values: dict[str, str]
     summary: str
+    provider: str = "gemini"
+    model: str = DEFAULT_MODEL
 
 
 DiscoveryTurn = ActionDecision | FinishDecision
@@ -214,58 +222,6 @@ def _serialize_inventory(elements: list[ObservedElement]) -> list[dict[str, obje
     ]
 
 
-def _resolve_target(elements: list[ObservedElement], ref: str) -> TargetDescriptor:
-    try:
-        index = int(ref.removeprefix("e"))
-        element = elements[index]
-    except (ValueError, IndexError) as exc:
-        raise ValueError(f"Model referenced unknown element_ref {ref!r}") from exc
-
-    candidates: list[TargetSignal] = []
-    dom_id = element.attributes.get("id", "")
-    name_attr = element.attributes.get("name", "")
-    text = element.attributes.get("text", "")
-
-    if dom_id:
-        candidates.append(TargetSignal(kind="dom_id", value=dom_id, robustness_rank=0))
-    if element.accessible_name:
-        candidates.append(
-            TargetSignal(kind="accessible_name", value=element.accessible_name, robustness_rank=1)
-        )
-    if name_attr:
-        candidates.append(
-            TargetSignal(kind="css_fallback", value=f"[name='{name_attr}']", robustness_rank=2)
-        )
-    if text:
-        candidates.append(
-            TargetSignal(
-                kind="role_and_text", value=f"{element.role}:{text[:60]}", robustness_rank=3
-            )
-        )
-    if len(candidates) < 2:
-        # Guaranteed fallback pair — always constructible from role alone, so every target
-        # carries at least two independent (if weak) signals, per FR-008.
-        candidates.append(
-            TargetSignal(kind="role_and_text", value=f"{element.role}:", robustness_rank=4)
-        )
-        tag = element.attributes.get("tag", element.role)
-        candidates.append(TargetSignal(kind="role_and_text", value=f"{tag}:", robustness_rank=5))
-
-    label = element.accessible_name or f"{element.role} element ({ref})"
-    return TargetDescriptor(label=label, signals=candidates, frame_path=element.frame_path)
-
-
-def _current_value(elements: list[ObservedElement], ref: str) -> str:
-    """The value/text currently shown at `ref`, for evidence/logging only (never what
-    replay returns — replay always re-reads live via the resolved `TargetDescriptor`)."""
-    try:
-        index = int(ref.removeprefix("e"))
-        element = elements[index]
-    except (ValueError, IndexError):
-        return ""
-    return element.attributes.get("text") or element.attributes.get("value") or ""
-
-
 class LLMClient:
     """Wraps the `google-genai` SDK behind one narrow interface (research.md: LLM layer
     decision) — swappable at this single point."""
@@ -322,35 +278,43 @@ class LLMClient:
             output_sources: dict[str, TargetDescriptor] = {}
             observed_values: dict[str, str] = {}
             for output_name, element_ref in raw_outputs.items():
-                output_sources[output_name] = _resolve_target(elements, element_ref)
-                observed_values[output_name] = _current_value(elements, element_ref)
+                output_sources[output_name] = resolve_target(elements, element_ref)
+                observed_values[output_name] = current_value(elements, element_ref)
             summary = str(args.get("summary", ""))
             return FinishDecision(
-                output_sources=output_sources, observed_values=observed_values, summary=summary
+                output_sources=output_sources,
+                observed_values=observed_values,
+                summary=summary,
+                provider="gemini",
+                model=self._model,
             )
 
         action = _build_action(call.name or "", args, elements)
         return ActionDecision(
-            action=action, reasoning=reasoning, expected_postcondition=expected_postcondition
+            action=action,
+            reasoning=reasoning,
+            expected_postcondition=expected_postcondition,
+            provider="gemini",
+            model=self._model,
         )
 
 
 def _build_action(name: str, args: dict[str, object], elements: list[ObservedElement]) -> Action:
     if name == "click":
-        return ClickAction(target=_resolve_target(elements, str(args["element_ref"])))
+        return ClickAction(target=resolve_target(elements, str(args["element_ref"])))
     if name == "type":
         return TypeAction(
-            target=_resolve_target(elements, str(args["element_ref"])), value=str(args["value"])
+            target=resolve_target(elements, str(args["element_ref"])), value=str(args["value"])
         )
     if name == "select":
         return SelectAction(
-            target=_resolve_target(elements, str(args["element_ref"])), value=str(args["value"])
+            target=resolve_target(elements, str(args["element_ref"])), value=str(args["value"])
         )
     if name == "navigate":
         return NavigateAction(url=str(args["url"]))
     if name == "key_press":
         ref = args.get("element_ref")
-        target = _resolve_target(elements, str(ref)) if ref else None
+        target = resolve_target(elements, str(ref)) if ref else None
         return KeyPressAction(target=target, value=str(args["value"]))
     if name == "wait":
         raw_kind = str(args.get("kind", "fixed_delay"))
@@ -364,7 +328,7 @@ def _build_action(name: str, args: dict[str, object], elements: list[ObservedEle
             )
         )
     if name == "read":
-        return ReadAction(target=_resolve_target(elements, str(args["element_ref"])))
+        return ReadAction(target=resolve_target(elements, str(args["element_ref"])))
     raise ValueError(f"Model called unknown function {name!r}")
 
 

@@ -443,45 +443,59 @@ from T075 (after T073–T074, reserved by the Stretch Goal below) to avoid renum
 existing task; this phase is sequenced before the Stretch Goal in the plan's priority order
 even though its task IDs are numerically higher.
 
-- [ ] T075 [P] Extract the shared `_resolve_target()`/`_current_value()` element-ref-resolution
+- [X] T075 [P] Extract the shared `_resolve_target()`/`_current_value()` element-ref-resolution
   helpers currently living in `discovery/llm_client.py` into a new
   `discovery/target_resolution.py` module; update `discovery/llm_client.py` to import from it.
   Both `GroqLLMClient` (T076) and the existing Gemini client depend on this module — no
-  behavior change for the existing Gemini path.
-- [ ] T076 Implement `discovery/groq_client.py` (`GroqLLMClient`, implements the `DiscoveryLLM`
+  behavior change for the existing Gemini path. Done: `discovery/target_resolution.py`
+  (`resolve_target`/`current_value`), imported by `llm_client.py`.
+- [X] T076 Implement `discovery/groq_client.py` (`GroqLLMClient`, implements the `DiscoveryLLM`
   Protocol from `discovery/llm_client.py`): a single `perform_action` tool declared with a real
   `oneOf`-based JSON Schema over the `Action` discriminated union (per the plan's decision to
   use Groq/OpenAI-compatible native `oneOf` support instead of Gemini's
   one-function-per-Action-kind workaround), using `meta-llama/llama-4-scout-17b-16e-instruct`
   as the default model, importing `_resolve_target()`/`_current_value()` from
-  `discovery/target_resolution.py` (T075).
-- [ ] T077 Implement `discovery/fallback_client.py` (`FallbackLLMClient`, implements the
+  `discovery/target_resolution.py` (T075). Done: `discovery/groq_client.py` +
+  `discovery/prompts/discovery_groq_v1.md`; `groq>=1.6.0` added to `pyproject.toml`.
+- [X] T077 Implement `discovery/fallback_client.py` (`FallbackLLMClient`, implements the
   `DiscoveryLLM` Protocol): wraps a primary (Gemini) and secondary (`GroqLLMClient`, T076)
   client with STICKY per-run fallback — once the primary raises once in a run, stay on the
   secondary for the rest of that run. Catches only `google.genai.errors.ServerError` and
   `google.genai.errors.ClientError`, never a bare `except Exception`. Populates the new
   `provider`/`model` fields on `DiscoveryDecision` (see `data-model.md`) so evidence shows
-  which provider produced each decision.
-- [ ] T078 [P] Unit test `tests/unit/test_fallback_client.py` for `FallbackLLMClient`'s fallback
+  which provider produced each decision. Done: `discovery/fallback_client.py`; `provider`/
+  `model` added to `ActionDecision`/`FinishDecision` (`llm_client.py`) and `DiscoveryDecision`
+  (`loop.py`), copied through on every decision and into the `decision`/`goal_declared_finished`
+  log events.
+- [X] T078 [P] Unit test `tests/unit/test_fallback_client.py` for `FallbackLLMClient`'s fallback
   logic using two fake `DiscoveryLLM` clients (one that always raises
   `google.genai.errors.ServerError`, one that always succeeds) — no network access required;
   asserts the sticky behavior (stays on the fake secondary for the remainder of the run after
   one failure) and that `provider`/`model` are set correctly on the returned `DiscoveryDecision`.
-- [ ] T079 [P] Add `groq_api_key: str | None` (env var `GROQ_API_KEY`) to `config/settings.py`;
+  Done: 5 tests, all passing (fallback trigger, stickiness, primary-only path, `FinishDecision`
+  provider/model propagation, non-provider exceptions never swallowed).
+- [X] T079 [P] Add `groq_api_key: str | None` (env var `GROQ_API_KEY`) to `config/settings.py`;
   absence must mean "no fallback configured" — `cua discover` still works Gemini-only, never a
-  crash. Add `GROQ_API_KEY=` to `.env.example` with a comment noting it's optional.
-- [ ] T080 Wire `cli/main.py::discover()` to construct a `FallbackLLMClient` (T077) wrapping the
+  crash. Add `GROQ_API_KEY=` to `.env.example` with a comment noting it's optional. Done.
+- [X] T080 Wire `cli/main.py::discover()` to construct a `FallbackLLMClient` (T077) wrapping the
   existing Gemini client only when `GROQ_API_KEY` is set (T079), else behave exactly as today.
   Add the `--fallback-model` CLI flag (default `meta-llama/llama-4-scout-17b-16e-instruct`),
-  symmetric with the existing `--model` flag, per `contracts/cli.md`.
-- [ ] T081 Update `tests/boundary/test_determinism_boundary.py`'s forbidden-import check from a
+  symmetric with the existing `--model` flag, per `contracts/cli.md`. Done.
+- [X] T081 Update `tests/boundary/test_determinism_boundary.py`'s forbidden-import check from a
   single hardcoded `google.genai` name to a list of forbidden provider-SDK module prefixes
   (including the Groq/OpenAI-compatible client import used by `discovery/groq_client.py`),
-  matching Constitution v1.2.0 Principle II's generalized wording.
-- [ ] T082 Add a `/REPORT.md` Cuts-section entry recording the Groq fallback as a deliberate,
+  matching Constitution v1.2.0 Principle II's generalized wording. Done: `FORBIDDEN_PREFIXES`
+  now also includes `groq`; scanner self-test extended with `groq`/`groq.types.chat` cases.
+- [X] T082 Add a `/REPORT.md` Cuts-section entry recording the Groq fallback as a deliberate,
   beyond-assignment-scope addition (maps to no requirement ID), citing `discovery/groq_client.py`,
   `discovery/fallback_client.py`, and the sticky-fallback trigger condition (Gemini's own
-  internal retry exhausted, not a normal action failure).
+  internal retry exhausted, not a normal action failure). Done: `/REPORT.md` Cuts section.
+
+`mypy --strict`, `ruff check`, and the full `pytest` suite (90/90) all pass locally after this
+phase. Not yet live-tested against the real Groq API (no `GROQ_API_KEY` configured in this
+environment) — the unit-tested fallback logic and the two clients' plain-Python construction
+are verified; a genuine `cua discover` run that actually falls back to Groq mid-session is
+still open, consistent with this phase being beyond assignment scope and not blocking D1–D8.
 
 ---
 
