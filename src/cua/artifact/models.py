@@ -10,7 +10,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from cua.surface.protocol import Action
+from cua.surface.protocol import Action, TargetDescriptor
 
 CheckpointConditionKind = Literal[
     "element_present",
@@ -103,13 +103,18 @@ class InputParamSpec(BaseModel):
 
 
 class OutputFieldSpec(BaseModel):
-    """A typed output field a capability extracts (FR-010)."""
+    """A typed output field a capability extracts (FR-010). `source` is where on screen to
+    re-read the value from during replay — without it, replay could only ever return the
+    stale value observed at discovery time, defeating the point of re-observing live state
+    (R3.4). `None` only for outputs that genuinely have no fixed on-screen location (rare;
+    added during US2 implementation when this gap was found)."""
 
     model_config = ConfigDict(frozen=True)
 
     name: str
     type: ParamType
     description: str = ""
+    source: TargetDescriptor | None = None
 
 
 class ReviewState(StrEnum):

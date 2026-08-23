@@ -53,6 +53,18 @@ def test_non_secret_plain_values_pass_through_unchanged() -> None:
     assert result == payload
 
 
+def test_lowercase_hex_content_hash_is_not_redacted() -> None:
+    """Regression test: a sha256 hexdigest (e.g. CapabilitySpec.content_hash,
+    Observation.state_hash) is a deterministic, non-secret identifier used pervasively in
+    this codebase — it must survive redaction untouched, or evidence/artifacts become
+    silently unreadable for no security benefit."""
+    state_hash = "a3f2c9e1b7d4506182f3a4b5c6d7e8f9a0b1c2d3e4f5061728394a5b6c7d8e9f"
+    result = redact({"state_hash": state_hash, "content_hash": f"sha256:{state_hash}"})
+
+    assert result["state_hash"] == state_hash
+    assert result["content_hash"] == f"sha256:{state_hash}"
+
+
 def test_redaction_is_recursive_through_nested_structures() -> None:
     payload = {
         "steps": [

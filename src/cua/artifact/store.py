@@ -38,6 +38,12 @@ class ArtifactStore(Protocol):
 
     def approve(self, name: str, version: int, *, approved_by: str | None = None) -> None: ...
 
+    def next_version(self, name: str) -> int:
+        """The version number a new discovery run under `name` should be saved as (FR-049:
+        1 if `name` is new, otherwise one past the highest existing version — a new draft,
+        never an overwrite)."""
+        ...
+
 
 class FilesystemArtifactStore:
     """Filesystem/YAML implementation of `ArtifactStore`."""
@@ -51,7 +57,7 @@ class FilesystemArtifactStore:
     def _version_path(self, name: str, version: int) -> Path:
         return self._capability_dir(name) / f"v{version}.yaml"
 
-    def _next_version(self, name: str) -> int:
+    def next_version(self, name: str) -> int:
         existing = self._existing_versions(name)
         return max(existing, default=0) + 1
 
