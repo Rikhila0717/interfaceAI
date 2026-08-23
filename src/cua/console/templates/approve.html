@@ -1,0 +1,38 @@
+<!doctype html>
+<html>
+<head><title>Approve {{ spec.name }} v{{ spec.version }}</title></head>
+<body>
+  <h1>Approve {{ spec.name }} v{{ spec.version }}</h1>
+  <p><b>Goal:</b> {{ spec.goal_description }}</p>
+  <p><b>Source:</b> {{ spec.source_application }} @ {{ spec.source_application_version }}</p>
+  <p><b>Review state:</b> {{ spec.review_state.value }}</p>
+
+  <h2>Steps</h2>
+  <ol>
+  {% for step in spec.steps %}
+    <li>
+      {{ step.action_template.kind }} — {{ step.checkpoint.description }}
+      {% if step in risky_steps %}
+        <b style="color:red">RISKY/IRREVERSIBLE</b>
+        {% if step.human_confirmed_when_recorded %}
+          (human-confirmed when recorded)
+        {% else %}
+          <b style="color:red">(NOT human-confirmed — cannot run unattended even if approved)</b>
+        {% endif %}
+      {% endif %}
+    </li>
+  {% endfor %}
+  </ol>
+
+  {% if spec.review_state.value == "approved" %}
+  <p>Already approved{% if spec.approved_by %} by {{ spec.approved_by }}{% endif %} at {{ spec.approved_at }}.</p>
+  {% else %}
+  <form method="post" action="/capabilities/{{ spec.name }}/versions/{{ spec.version }}/approve">
+    <input type="text" name="note" placeholder="Reviewer note" size="60">
+    <button type="submit">Approve</button>
+  </form>
+  {% endif %}
+
+  <p><a href="/interventions">Back to interventions</a></p>
+</body>
+</html>

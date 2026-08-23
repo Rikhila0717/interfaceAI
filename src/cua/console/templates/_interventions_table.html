@@ -1,0 +1,21 @@
+<div id="intervention-list" hx-get="/interventions" hx-trigger="every 3s" hx-swap="outerHTML">
+{% if interventions %}
+<table border="1" cellpadding="6" cellspacing="0">
+<tr>
+  <th>Run</th><th>Reason</th><th>Detail</th><th>Step</th><th>Raised at</th><th></th>
+</tr>
+{% for i in interventions %}
+<tr>
+  <td>{{ i.run_id }}</td>
+  <td>{{ i.reason }}</td>
+  <td>{{ i.reason_detail }}</td>
+  <td>{{ i.step_index }}</td>
+  <td>{{ i.raised_at }}</td>
+  <td><a href="/interventions/{{ i.run_id }}">View</a></td>
+</tr>
+{% endfor %}
+</table>
+{% else %}
+<p>No open interventions.</p>
+{% endif %}
+</div>

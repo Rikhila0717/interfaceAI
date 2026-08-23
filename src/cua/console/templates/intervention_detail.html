@@ -1,0 +1,38 @@
+<!doctype html>
+<html>
+<head><title>Intervention — {{ intervention.run_id }}</title></head>
+<body>
+  <h1>Intervention: {{ intervention.run_id }}</h1>
+  <p><b>Capability/Goal:</b> {{ intervention.capability_name_or_goal }}</p>
+  <p><b>Step:</b> {{ intervention.step_index }}</p>
+  <p><b>Reason:</b> {{ intervention.reason }} — {{ intervention.reason_detail }}</p>
+  <p><b>Raised at:</b> {{ intervention.raised_at }}</p>
+  <p><b>Screen URL at the time:</b> {{ intervention.observation.url }}</p>
+  {% if intervention.observation.screenshot_ref %}
+  <p><img src="/interventions/{{ intervention.run_id }}/screenshot" width="640" alt="screenshot at time of escalation"></p>
+  {% endif %}
+
+  <p>The live session is running in its own browser window on this machine — operate that
+  window directly to resolve the issue, then record what you did below.</p>
+
+  <h2>Resume</h2>
+  <form method="post" action="/interventions/{{ intervention.run_id }}/resume">
+    <textarea name="note" placeholder="What did you do?" rows="3" cols="60" required></textarea><br>
+    <button type="submit">Resume</button>
+  </form>
+
+  <h2>Abort</h2>
+  <form method="post" action="/interventions/{{ intervention.run_id }}/abort">
+    <textarea name="note" placeholder="Why aborting?" rows="3" cols="60" required></textarea><br>
+    <button type="submit">Abort</button>
+  </form>
+
+  <h2>Fail</h2>
+  <form method="post" action="/interventions/{{ intervention.run_id }}/fail">
+    <textarea name="note" placeholder="Why failing?" rows="3" cols="60" required></textarea><br>
+    <button type="submit">Fail</button>
+  </form>
+
+  <p><a href="/interventions">Back to list</a></p>
+</body>
+</html>
