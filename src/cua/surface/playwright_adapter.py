@@ -15,6 +15,7 @@ from pathlib import Path
 
 from playwright.sync_api import Frame, Locator, Page
 
+from cua.control.lease import LeaseStore, require_holder
 from cua.surface.protocol import (
     Action,
     ActionResult,
@@ -60,11 +61,24 @@ _OBSERVED_ROLES: tuple[str, ...] = (
 class PlaywrightAdapter:
     """A `SurfaceAdapter` implementation over one Playwright `Page`."""
 
-    def __init__(self, page: Page, *, run_id: str, screenshot_dir: Path | None = None) -> None:
+    def __init__(
+        self,
+        page: Page,
+        *,
+        run_id: str,
+        screenshot_dir: Path | None = None,
+        lease_store: LeaseStore | None = None,
+    ) -> None:
         self._page = page
         self._run_id = run_id
         self._screenshot_dir = screenshot_dir
         self._step_index = 0
+        # `lease_store`, if given, makes `act()` the enforcement point spec data-model.md
+        # names explicitly: "the surface adapter's action methods check `ControlLease.holder`
+        # and refuse to act if it is not 'agent'" (FR-037). `None` (the default) means no
+        # escalation machinery is in play for this adapter instance — every action is
+        # implicitly agent-held, matching every call site before User Story 4 existed.
+        self._lease_store = lease_store
 
     # -- perception ---------------------------------------------------------------
 
@@ -118,16 +132,28 @@ class PlaywrightAdapter:
                 if box is None:
                     continue
                 try:
+                    # Only genuine accessible-name sources: explicit ARIA label, visible
+                    # text, or — per standard HTML accessible-name computation — the
+                    # `value` attribute of a button-type `<input>` (which has no
+                    # `innerText` of its own; its rendered label IS its `value`). NOT the
+                    # `name`/`id` DOM attributes — those are exposed separately via
+                    # `attributes` below and resolved as `dom_id`/`css_fallback` signals.
+                    # Conflating an attribute value into `accessible_name` would produce a
+                    # signal that claims to be a semantic label but can never actually be
+                    # resolved by `get_by_text()` (the resolution strategy for that signal
+                    # kind), since a `name`/`id` attribute value isn't rendered text.
                     name = item.evaluate(
                         "e => e.getAttribute('aria-label') || e.innerText || "
-                        "e.getAttribute('name') || e.getAttribute('id') || null"
+                        "(['button','submit','reset'].includes("
+                        "(e.getAttribute('type')||'').toLowerCase()) ? e.value : null) || null"
                     )
                 except Exception:
                     name = None
                 try:
                     attrs = item.evaluate(
                         "e => ({id: e.id || '', name: e.getAttribute('name') || '', "
-                        "text: (e.innerText || '').slice(0, 200), tag: e.tagName.toLowerCase()})"
+                        "text: (e.innerText || '').slice(0, 200), tag: e.tagName.toLowerCase(), "
+                        "value: (e.value !== undefined ? String(e.value) : '')})"
                     )
                 except Exception:
                     attrs = {}
@@ -154,8 +180,15 @@ class PlaywrightAdapter:
 
     @staticmethod
     def _compute_state_hash(elements: list[ObservedElement]) -> str:
+        # Includes each element's current `value`/`text`, not just its identity
+        # (frame_path/role/accessible_name) — a `type` or `select` action that changes a
+        # field's content but not the set of elements on screen must still register as
+        # progress, or the dead-end detector would treat every successful form-fill as no
+        # progress at all (spec FR-003 / Clarification: "no observable screen-state change").
         parts = sorted(
-            f"{'/'.join(e.frame_path)}|{e.role}|{e.accessible_name or ''}" for e in elements
+            f"{'/'.join(e.frame_path)}|{e.role}|{e.accessible_name or ''}|"
+            f"{e.attributes.get('value', '')}|{e.attributes.get('text', '')}"
+            for e in elements
         )
         digest = hashlib.sha256("\n".join(parts).encode("utf-8")).hexdigest()
         return digest
@@ -163,6 +196,13 @@ class PlaywrightAdapter:
     # -- actuation ------------------------------------------------------------------
 
     def act(self, action: Action) -> ActionResult:
+        # Checked before the try block below on purpose: a control-transfer violation is a
+        # programming/orchestration error, not a normal action failure — it must propagate
+        # as `ControlError`, never get silently folded into `ActionResult.succeeded=False`
+        # the way a failed click does (Constitution: failures classified, not conflated).
+        if self._lease_store is not None:
+            require_holder(self._lease_store.read_lease(self._run_id), actor="agent")
+
         error: str | None = None
         succeeded = False
         resolved_signal: TargetSignal | None = None
