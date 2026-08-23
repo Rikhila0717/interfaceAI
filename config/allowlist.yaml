@@ -1,0 +1,70 @@
+# Default allowlist for the shipped mock legacy credit-union servicing console (spec
+# FR-027, R4.1; task T048). Pinned to the exact host:port `cua serve-mock`'s default port
+# (8000) serves on, under both hostnames the docs use interchangeably (`localhost` in
+# README.md/quickstart.md's example commands, `127.0.0.1` in earlier live testing) — fnmatch
+# does literal string matching, not DNS resolution, so these are NOT interchangeable to
+# `authorize()` even though they resolve to the same place. An allowlist scoped to "any port"
+# would defeat the point of an explicit destination allowlist; if you run the mock on a
+# different `--port`, update every entry below to match.
+#
+# `authorize()` (src/cua/policy/engine.py) checks every non-navigate action against
+# `current_url` — the TOP-LEVEL page URL, not the URL of whichever frame the action's real
+# target lives in. Discovered live: this mock console is a `<frameset>` app (spec FR-044) —
+# once the top-level frameset page loads, every subsequent search/type/click a discovery run
+# performs happens *inside* `contentFrame` and never changes the top-level URL again, so
+# `current_url` is "http://localhost:8000/" for the ENTIRE session, never
+# "http://localhost:8000/frame/search" etc. A real discovery run against the narrower,
+# per-route entries below (search/expired-session/member-detail/balances/sub-account) was
+# refused outright — those entries only ever match a REPLAY artifact whose own step directly
+# navigates to that exact route (bypassing the frameset), which is how every replay test spec
+# in this repo is built; they are harmless, correct, and kept for that case, but they cannot
+# be what authorizes live frame-internal discovery.
+#
+# The fix: the bare frameset entry below permits every action kind, since it is the only
+# destination discovery-time `current_url` will ever actually equal. This intentionally does
+# NOT try to make the allowlist re-derive per-frame, per-route granularity it structurally
+# cannot see (Observation carries one top-level `url`, not a frame → URL map — extending that
+# is a real, bounded future change, not done here). The allowlist's role here is coarser than
+# that: "is the agent operating inside an approved site at all." The finer-grained,
+# semantically-real gate on the one truly dangerous action (opening a sub-account) is
+# `policy/risk.py::classify_risk()` plus the human-confirmation/approval checks in
+# `discovery/loop.py` and `replay/executor.py` — independent of the allowlist and NOT
+# affected by this widening. `authorize()` allows an action if ANY matching entry permits the
+# kind (additive, not "most specific wins"), so this widening is a real behavior change for
+# this destination, not a narrow carve-out.
+entries:
+  # The top-level frameset entry point: everything discovery does against this app happens
+  # here, per current_url's semantics above. Safety for the one destructive action on this
+  # site (opening a sub-account) is the risk classifier + confirmation/approval gate, not a
+  # URL-pattern exclusion that cannot actually distinguish frame-internal routes.
+  - url_pattern: "http://localhost:8000/"
+    allowed_actions: [navigate, click, type, select, key_press, wait, read]
+  - url_pattern: "http://127.0.0.1:8000/"
+    allowed_actions: [navigate, click, type, select, key_press, wait, read]
+  - url_pattern: "http://localhost:8000/frame/top"
+    allowed_actions: [navigate, read]
+  - url_pattern: "http://127.0.0.1:8000/frame/top"
+    allowed_actions: [navigate, read]
+
+  # Direct-navigation replay only (see header): a step whose action_template navigates
+  # straight to one of these routes, bypassing the frameset.
+  - url_pattern: "http://localhost:8000/frame/search"
+    allowed_actions: [navigate, click, type, wait, read]
+  - url_pattern: "http://127.0.0.1:8000/frame/search"
+    allowed_actions: [navigate, click, type, wait, read]
+  - url_pattern: "http://localhost:8000/expired-session"
+    allowed_actions: [navigate, click, read]
+  - url_pattern: "http://127.0.0.1:8000/expired-session"
+    allowed_actions: [navigate, click, read]
+  - url_pattern: "http://localhost:8000/members/[0-9][0-9][0-9][0-9][0-9]"
+    allowed_actions: [navigate, click, read]
+  - url_pattern: "http://127.0.0.1:8000/members/[0-9][0-9][0-9][0-9][0-9]"
+    allowed_actions: [navigate, click, read]
+  - url_pattern: "http://localhost:8000/members/*/balances"
+    allowed_actions: [navigate, read, wait]
+  - url_pattern: "http://127.0.0.1:8000/members/*/balances"
+    allowed_actions: [navigate, read, wait]
+  - url_pattern: "http://localhost:8000/members/*/new-sub-account"
+    allowed_actions: [navigate, type, select, key_press, read]
+  - url_pattern: "http://127.0.0.1:8000/members/*/new-sub-account"
+    allowed_actions: [navigate, type, select, key_press, read]
