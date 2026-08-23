@@ -5,7 +5,16 @@ from __future__ import annotations
 
 from cua.policy.engine import authorize
 from cua.policy.models import AllowlistConfig, AllowlistEntry
-from cua.surface.protocol import ClickAction, NavigateAction, TargetDescriptor, TargetSignal
+from cua.policy.risk import classify_risk
+from cua.surface.protocol import (
+    ClickAction,
+    NavigateAction,
+    ReadAction,
+    TargetDescriptor,
+    TargetSignal,
+    WaitAction,
+    WaitCondition,
+)
 
 
 def _target() -> TargetDescriptor:
@@ -77,3 +86,43 @@ def test_decision_carries_the_candidate_action() -> None:
     decision = authorize(action, current_url="http://localhost:8000/search", config=config)
 
     assert decision.action == action
+
+
+def _target_labeled(label: str) -> TargetDescriptor:
+    return TargetDescriptor(
+        label=label,
+        signals=[
+            TargetSignal(kind="accessible_name", value=label, robustness_rank=0),
+            TargetSignal(kind="dom_id", value="x", robustness_rank=1),
+        ],
+    )
+
+
+def test_form_submit_control_classifies_as_risky_irreversible() -> None:
+    action = ClickAction(target=_target_labeled("Submit"))
+
+    assert classify_risk(action) == "risky_irreversible"
+
+
+def test_ordinary_click_classifies_as_safe_reversible() -> None:
+    action = ClickAction(target=_target_labeled("Search"))
+
+    assert classify_risk(action) == "safe_reversible"
+
+
+def test_navigate_action_always_classifies_as_safe_reversible() -> None:
+    action = NavigateAction(url="http://localhost:8000/members/12345/new-sub-account")
+
+    assert classify_risk(action) == "safe_reversible"
+
+
+def test_read_action_always_classifies_as_safe_reversible() -> None:
+    action = ReadAction(target=_target_labeled("Submit"))
+
+    assert classify_risk(action) == "safe_reversible"
+
+
+def test_wait_action_always_classifies_as_safe_reversible() -> None:
+    action = WaitAction(wait_for=WaitCondition(kind="fixed_delay", timeout_seconds=1))
+
+    assert classify_risk(action) == "safe_reversible"
