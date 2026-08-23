@@ -1,0 +1,2 @@
+{"run_id": "replay-e9c02bee", "step_index": 2, "reason": "unrecoverable_condition", "event": "intervention_raised", "level": "info", "timestamp": "2026-08-23T18:21:18.099586Z"}
+{"run_id": "replay-e9c02bee", "step_index": 2, "kind": "failed", "note": "confirmed: mock console has no_such_member fault active for this session; savings_balance is genuinely not on screen", "event": "intervention_resolved", "level": "info", "timestamp": "2026-08-23T18:21:31.144011Z"}

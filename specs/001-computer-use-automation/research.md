@@ -22,14 +22,13 @@ it is a decision log.
 ## LLM layer: official `google-genai` Python SDK (Gemini), one thin internal client
 
 - **Decision**: A single internal `LLMClient` wraps the `google-genai` SDK (the current unified
-  Google Gen AI SDK); `gemini-2.5-pro` is the default discovery model, `gemini-2.5-flash`
-  configurable for cheaper runs. Both model IDs are pinned in config (`config/settings.py` /
-  the allowlist-adjacent settings, not hard-coded in `discovery/llm_client.py`), so a model-list
-  change never requires a code change. **Verify these exact model ID strings against Google's
-  current published model list immediately before the first real discovery run** — model IDs on
-  this provider are more likely to be revised/aliased between when this plan was written and
-  when it's executed than the architecture around them. Structured tool calling against the
-  typed `Action` union replaces free-text action parsing.
+  Google Gen AI SDK); `gemini-flash-latest` is the default discovery model, `gemini-flash-lite-latest`
+  configurable for cheaper runs — Google's own auto-updating aliases (see the 2026-08-23 log
+  entry below for why: the originally-planned dated snapshots, `gemini-2.5-pro`/
+  `gemini-2.5-flash`, are exactly the kind of ID this warning predicted would drift). Both
+  model IDs are named constants in `discovery/llm_client.py` (`DEFAULT_MODEL`/`CHEAP_MODEL`),
+  overridable via `--model`, so a model-list change never requires touching call sites.
+  Structured tool calling against the typed `Action` union replaces free-text action parsing.
 - **Rationale**: A single wrapper is the "swappable at one point" requirement and also the only
   place the Constitution II import-boundary test needs to check for. Structured tool calling
   removes an entire class of parsing failures (regex-extracting an action from prose) and keeps
@@ -96,6 +95,17 @@ against "the LLM client package" rather than a named vendor. Concretely: `anthro
 `ANTHROPIC_API_KEY` → `GEMINI_API_KEY`; the import-boundary test's forbidden-import check now
 names `google.genai` instead of `anthropic`. This entry is citable from `/REPORT.md` §1
 (Architecture) as the record of why/when the provider changed.
+
+**2026-08-23 — model IDs re-pinned after the first real discovery run confirmed exactly the
+risk flagged above.** `gemini-2.5-pro` returned a hard 404 ("no longer available to new
+users"); its suggested replacement, `gemini-3.1-pro` (behind the `gemini-pro-latest` alias),
+returned a 429 with a $0 free-tier quota on the key used for this run. `gemini-2.5-flash` and
+the `gemini-flash-latest`/`gemini-flash-lite-latest` aliases all worked. `DEFAULT_MODEL` and
+`CHEAP_MODEL` (`discovery/llm_client.py`) are now `gemini-flash-latest` and
+`gemini-flash-lite-latest` — Google's own auto-updating aliases, chosen specifically so this
+exact failure mode (a dated snapshot ID quietly aging out) doesn't recur; `--model` on
+`cua discover` still overrides this for anyone with pro-tier access. The genuine discovery run
+this produced is committed at `evidence/runs/discover-5545f083/`.
 
 ## Persistence: filesystem + YAML, no database
 

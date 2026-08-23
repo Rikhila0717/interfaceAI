@@ -159,33 +159,33 @@ Satisfies R1.1, R1.2, R1.3, R1.4, R1.5, R2.1–R2.8, R5.1, N1.
 
 ### Implementation for User Story 1
 
-- [ ] T027 [US1] Implement the thin google-genai SDK client — one function declaration per
+- [X] T027 [US1] Implement the thin google-genai SDK client — one function declaration per
   `Action` kind (click/type/select/navigate/key_press/wait/read), reconstructed and validated
   into the Pydantic `Action` model on our side; `gemini-2.5-pro` default / `gemini-2.5-flash`
   configurable, model IDs read from config — in `src/cua/discovery/llm_client.py` (depends on
   T007; this is the only file permitted to import the `google.genai` package, per Constitution
   Principle II).
-- [ ] T028 [P] [US1] Write the versioned discovery system prompt (serialized accessibility
+- [X] T028 [P] [US1] Write the versioned discovery system prompt (serialized accessibility
   element inventory + goal + history → structured action + reasoning + expected
   postcondition) in `src/cua/discovery/prompts/discovery_v1.md`.
-- [ ] T029 [US1] Implement the observe→decide→act discovery loop — every action routed
+- [X] T029 [US1] Implement the observe→decide→act discovery loop — every action routed
   through `authorize()`, every decision (action, stated reasoning, expected postcondition)
   recorded via the evidence writer, stopping on goal-reached / step-budget / timeout / dead-end
   (no observable screen-state change, or a repeated state, across a bounded number of
   consecutive actions) — in `src/cua/discovery/loop.py` (depends on T008, T016, T020, T027,
   T028).
-- [ ] T030 [US1] Implement discovery-run → draft-`CapabilitySpec` distillation (decoupled from
+- [X] T030 [US1] Implement discovery-run → draft-`CapabilitySpec` distillation (decoupled from
   the raw decision transcript; operator-supplied-or-confirmed capability name; new draft
   version under an existing name per FR-049 rather than overwrite) in
   `src/cua/discovery/distill.py` (depends on T012, T029).
-- [ ] T031 [US1] Add the `cua discover` command (`--goal`, `--target-url`, `--name`,
+- [X] T031 [US1] Add the `cua discover` command (`--goal`, `--target-url`, `--name`,
   `--institution`, `--max-steps`, `--timeout-seconds`, `--model`) to `src/cua/cli/main.py`
   (depends on T030).
-- [ ] T032 [US1] Add the `cua capabilities list` and `cua capabilities show` commands to
+- [X] T032 [US1] Add the `cua capabilities list` and `cua capabilities show` commands to
   `src/cua/cli/main.py` (depends on T012).
-- [ ] T033 [US1] Add the `cua capabilities approve` command — the sole path that moves
+- [X] T033 [US1] Add the `cua capabilities approve` command — the sole path that moves
   `review_state` from `draft` to `approved` — to `src/cua/cli/main.py` (depends on T012).
-- [ ] T034 [US1] Add the `cua evidence show` command to `src/cua/cli/main.py` (depends on
+- [X] T034 [US1] Add the `cua evidence show` command to `src/cua/cli/main.py` (depends on
   T020).
 
 **Checkpoint**: User Story 1 is independently functional and testable — a real discovery run
@@ -208,16 +208,16 @@ Satisfies R3.1–R3.8.
 
 > Write these tests FIRST, ensure they FAIL before implementation.
 
-- [ ] T035 [P] [US2] Write the failing locator resolution ladder test (tries signals in
+- [X] T035 [P] [US2] Write the failing locator resolution ladder test (tries signals in
   robustness order, requires an unambiguous match, records which signal matched, flags a
   lower-priority match as drift rather than failure, treats an ambiguous multi-match as a
   stop-condition) in `tests/unit/test_locator_resolution.py`.
-- [ ] T036 [P] [US2] Write the failing outcome/recovery classifier test (a state matching a
+- [X] T036 [P] [US2] Write the failing outcome/recovery classifier test (a state matching a
   known `OutcomeSignature` is reported as a business outcome, not a failure; a state matching
   a `RecoveryPolicy` is retried within its bounded budget then re-classified; an unmatched
   state becomes a hard failure naming step/expected/observed) in
   `tests/unit/test_outcome_classifier.py`.
-- [ ] T037 [US2] Write the integration test replaying against the local mock application and
+- [X] T037 [US2] Write the integration test replaying against the local mock application and
   covering every one of the six injected faults, asserting each resolves to exactly one of
   success / business_outcome / hard_failure and never an unclassified exception, in
   `tests/integration/test_replay_faults.py` (requires no network and no model access;
@@ -225,19 +225,19 @@ Satisfies R3.1–R3.8.
 
 ### Implementation for User Story 2
 
-- [ ] T038 [US2] Implement locator ladder resolution (ranked-signal matching, ambiguity
+- [X] T038 [US2] Implement locator ladder resolution (ranked-signal matching, ambiguity
   detection, drift-warning flagging) in `src/cua/replay/resolver.py`, making T035 pass
   (depends on T007, T035).
-- [ ] T039 [US2] Implement the deterministic step executor — checkpoint verification before
+- [X] T039 [US2] Implement the deterministic step executor — checkpoint verification before
   proceeding, never assuming an action worked, actions routed through `authorize()`, declared
   outputs returned on success — in `src/cua/replay/executor.py` (depends on T016, T020, T038;
   imports neither `discovery/` nor `google.genai`, per Constitution Principle II).
-- [ ] T040 [US2] Implement outcome/recovery/hard-failure classification in
+- [X] T040 [US2] Implement outcome/recovery/hard-failure classification in
   `src/cua/replay/classify.py`, making T036 pass (depends on T036).
-- [ ] T041 [US2] Wire `replay/executor.py` to `replay/classify.py` so every replay run
+- [X] T041 [US2] Wire `replay/executor.py` to `replay/classify.py` so every replay run
   terminates in exactly one of the three `ReplayResult` shapes (depends on T039, T040),
   making T037 pass.
-- [ ] T042 [US2] Add the `cua replay` command (`<name>`, `--version`, `--institution`,
+- [X] T042 [US2] Add the `cua replay` command (`<name>`, `--version`, `--institution`,
   `--param`) to `src/cua/cli/main.py` (depends on T041).
 
 **Checkpoint**: User Stories 1 AND 2 both work independently. A capability recorded by US1 can
@@ -260,24 +260,24 @@ Satisfies R4.1–R4.4, N2 (behavioral depth beyond Foundational's choke-point wi
 
 ### Implementation for User Story 3
 
-- [ ] T043 [US3] Extend `tests/unit/test_policy_engine.py` with failing risk-classification
+- [X] T043 [US3] Extend `tests/unit/test_policy_engine.py` with failing risk-classification
   test cases (a control matching risky/irreversible semantics, e.g. a form-submit control on
   the sub-account flow, classifies as `risky_irreversible`; a read/navigate action classifies
   as `safe_reversible`) — MUST fail before T044.
-- [ ] T044 [US3] Implement the safe/reversible vs. risky/irreversible classifier, driven by
+- [X] T044 [US3] Implement the safe/reversible vs. risky/irreversible classifier, driven by
   accessibility-tree control semantics, in `src/cua/policy/risk.py`, making T043 pass.
-- [ ] T045 [US3] Wire risky/irreversible-action human-confirmation gating into
+- [X] T045 [US3] Wire risky/irreversible-action human-confirmation gating into
   `src/cua/discovery/loop.py` — pause and require explicit confirmation the first time a
   risky action is reached (depends on T029, T044).
-- [ ] T046 [US3] Wire unattended-risky-step refusal into `src/cua/replay/executor.py` — a
+- [X] T046 [US3] Wire unattended-risky-step refusal into `src/cua/replay/executor.py` — a
   risky step MAY run unattended only if `StepSpec.human_confirmed_when_recorded` is `True`
   AND the artifact's `review_state` is `approved`; otherwise refuse (depends on T039, T044).
-- [ ] T047 [US3] Wire secret-parameter handling — values bound to an `InputParamSpec` with
+- [X] T047 [US3] Wire secret-parameter handling — values bound to an `InputParamSpec` with
   `secret: true` are resolved from the environment at execution time via their symbolic
   reference and never written back into any artifact, log, or evidence file — into
   `src/cua/discovery/distill.py` and `src/cua/replay/executor.py` (depends on T030, T039,
   T018).
-- [ ] T048 [US3] Ship a realistic default allowlist config (permitted destinations/actions for
+- [X] T048 [US3] Ship a realistic default allowlist config (permitted destinations/actions for
   the shipped mock console, sub-account submit excluded unless explicitly allowlisted) in the
   config loaded by `src/cua/config/settings.py` (depends on T021).
 
@@ -305,40 +305,41 @@ Satisfies R6.1–R6.7.
 
 > Write this test FIRST, ensure it FAILS before implementation.
 
-- [ ] T049 [P] [US4] Write the failing control-transfer state machine test (exactly one
+- [X] T049 [P] [US4] Write the failing control-transfer state machine test (exactly one
   holder — `agent` or `human` — at any time; the non-holder is refused when attempting to
   act; a lease acquired by the human blocks agent action until explicitly transferred back)
   in `tests/unit/test_control_state_machine.py`.
 
 ### Implementation for User Story 4
 
-- [ ] T050 [P] [US4] Define `ControlLease`, `Session`, `InterventionRequest` in
-  `src/cua/control/models.py` per `data-model.md`.
-- [ ] T051 [US4] Implement acquire/release/transfer lease logic in `src/cua/control/lease.py`,
+- [X] T050 [P] [US4] Define `ControlLease`, `Session`, `InterventionRequest` in
+  `src/cua/control/models.py` per `data-model.md`. (`data-model.md` defines no separate
+  `Session` entity — `ControlLease.session_id` is the session identifier; none was invented.)
+- [X] T051 [US4] Implement acquire/release/transfer lease logic in `src/cua/control/lease.py`,
   making T049 pass (depends on T050, T049).
-- [ ] T052 [US4] Wire `src/cua/surface/playwright_adapter.py` to check `ControlLease.holder`
+- [X] T052 [US4] Wire `src/cua/surface/playwright_adapter.py` to check `ControlLease.holder`
   before every `act()` call and refuse when the caller does not hold the lease (depends on
   T008, T051).
-- [ ] T053 [US4] Wire `src/cua/discovery/loop.py`'s dead-end detection to raise an
+- [X] T053 [US4] Wire `src/cua/discovery/loop.py`'s dead-end detection to raise an
   `InterventionRequest` (instead of merely stopping) carrying capability/goal, current step,
   current observation + screenshot, and reason (depends on T029, T050).
-- [ ] T054 [US4] Wire `src/cua/replay/executor.py`'s unrecoverable-condition detection (no
+- [X] T054 [US4] Wire `src/cua/replay/executor.py`'s unrecoverable-condition detection (no
   matching outcome or recovery policy) to raise an `InterventionRequest` the same way (depends
   on T039, T050).
-- [ ] T055 [US4] Wire re-observe-and-re-verify-checkpoint-before-resuming into both
+- [X] T055 [US4] Wire re-observe-and-re-verify-checkpoint-before-resuming into both
   `src/cua/discovery/loop.py` and `src/cua/replay/executor.py` when control returns from a
   lease transfer (depends on T053, T054, T051).
-- [ ] T056 [US4] Wire before/after observation comparison and the human's note into
+- [X] T056 [US4] Wire before/after observation comparison and the human's note into
   `src/cua/control/lease.py` and the evidence writer on hand-back (depends on T051, T020).
-- [ ] T057 [US4] Implement the operator console FastAPI app — `GET /interventions`,
+- [X] T057 [US4] Implement the operator console FastAPI app — `GET /interventions`,
   `GET /interventions/{run_id}`, `POST /interventions/{run_id}/resume`,
   `POST /interventions/{run_id}/abort`, `POST /interventions/{run_id}/fail`,
   `GET`/`POST /capabilities/{name}/versions/{version}/approve` — in
   `src/cua/console/app.py`, per `contracts/operator-console.md` (depends on T051, T012).
-- [ ] T058 [P] [US4] Implement the Jinja2 templates for the intervention list/detail pages and
+- [X] T058 [P] [US4] Implement the Jinja2 templates for the intervention list/detail pages and
   the approval confirmation page in `src/cua/console/templates/` (HTMX-from-CDN polling for
   the intervention list; no separate JS build step).
-- [ ] T059 [US4] Add the `cua serve-console` command to `src/cua/cli/main.py` (depends on
+- [X] T059 [US4] Add the `cua serve-console` command to `src/cua/cli/main.py` (depends on
   T057).
 
 **Checkpoint**: All four P1/P2 user stories are independently functional. A stuck run
@@ -360,16 +361,16 @@ Satisfies R7.2.
 
 ### Implementation for User Story 5
 
-- [ ] T060 [P] [US5] Define `InstitutionOverride` and the target/outcome override merge model
+- [X] T060 [P] [US5] Define `InstitutionOverride` and the target/outcome override merge model
   in `src/cua/artifact/override.py` per `data-model.md`.
-- [ ] T061 [US5] Implement override-file loading and merge-over-base-artifact logic (patches
+- [X] T061 [US5] Implement override-file loading and merge-over-base-artifact logic (patches
   `steps[*].action_template.target.signals` and `known_outcomes[*].detection` only; step
   order, parameters, outputs, and success condition are untouched) in
   `src/cua/artifact/override.py` (depends on T060, T012).
-- [ ] T062 [US5] Wire `--institution` on `ReplayRequest` to resolve and apply the matching
+- [X] T062 [US5] Wire `--institution` on `ReplayRequest` to resolve and apply the matching
   `InstitutionOverride` before execution in `src/cua/replay/executor.py` (depends on T039,
   T061).
-- [ ] T063 [P] [US5] Implement the second institution's Jinja2 templates (different branding,
+- [X] T063 [P] [US5] Implement the second institution's Jinja2 templates (different branding,
   labels, and slightly different layout, same routes) in
   `src/cua/mock_target/templates/variant_b/`.
 
@@ -384,32 +385,48 @@ US1 replays against both console variants — natively against `variant_a`, via 
 **Purpose**: Deliverables required by the brief (D1–D8) that sit outside any single user
 story, plus final traceability bookkeeping.
 
-- [ ] T064 [P] Write `/README.md`: setup, configuration (including `GEMINI_API_KEY`), how
+- [X] T064 [P] Write `/README.md`: setup, configuration (including `GEMINI_API_KEY`), how
   to run the system (or as much of it as possible) without any live external service, and the
   demo path with the exact commands from `quickstart.md` steps 1–4. Satisfies D1, D2.
-- [ ] T065 [P] Write `/REPORT.md` (approximately one to three pages) using exactly these seven
+- [X] T065 [P] Write `/REPORT.md` (approximately one to three pages) using exactly these seven
   headings, in this order, verbatim: Architecture; Artifact schema; Determinism & error
   handling; Heterogeneity & multi-tenant; Escalation & handoff; Safety; Cuts. Record every
   deliberate mock/stub/simplification here with its reason, per Constitution Principle X and
   FR-053. Satisfies D3.
-- [ ] T066 Run a genuine end-to-end discovery goal against the live mock console (per
+- [X] T066 Run a genuine end-to-end discovery goal against the live mock console (per
   `quickstart.md` step 2) and commit its full evidence (structured log, screenshots,
-  observation snapshots) under `/evidence/`. Satisfies N1, D5.
-- [ ] T067 [P] Commit the resulting example capability artifact YAML under `/evidence/`.
-  Satisfies D4.
-- [ ] T068 Run and commit evidence for a successful deterministic replay of that artifact
-  (per `quickstart.md` step 4) under `/evidence/`. Satisfies D6.
-- [ ] T069 Run and commit evidence for a replay that hits an exceptional state (per
+  observation snapshots) under `/evidence/`. Satisfies N1, D5. Evidence:
+  `evidence/runs/discover-5545f083/`. Two real bugs were found and fixed by this run (missing
+  entry-point step in `distill.py`; an escalation-bypassing code path in
+  `replay/executor.py`) — see `/REPORT.md` Determinism & error handling.
+- [X] T067 [P] Commit the resulting example capability artifact YAML under `/evidence/`.
+  Satisfies D4. `evidence/example-artifact/lookup-member-balance-v1.yaml`.
+- [X] T068 Run and commit evidence for a successful deterministic replay of that artifact
+  (per `quickstart.md` step 4) under `/evidence/`. Satisfies D6. Evidence:
+  `evidence/runs/replay-c5dfe66a/` (`GEMINI_API_KEY` unset, exit 0).
+- [X] T069 Run and commit evidence for a replay that hits an exceptional state (per
   `quickstart.md` step 5, e.g. `unexpected_dialog` or `validation_error`) under `/evidence/`,
-  showing how the system detects and reports it. Satisfies D7.
+  showing how the system detects and reports it. Satisfies D7. Evidence:
+  `evidence/runs/replay-e9c02bee/` — a real `no_such_member`-faulted session, correctly
+  escalated to a real, separately-running operator console and resolved there.
 - [ ] T070 Confirm the repository is hosted publicly before submission. Satisfies D8 — the one
   ID `plan.md`'s Traceability Gate reports as having no code-level component; this task is
-  its only coverage.
-- [ ] T071 Update every row's Status column and "Where satisfied" evidence in
+  its only coverage. **Not completed**: no git remote is configured, and hosting/pushing is an
+  action for the repository owner, not something taken unilaterally — see `/REPORT.md` Cuts.
+- [X] T071 Update every row's Status column and "Where satisfied" evidence in
   `docs/requirements-traceability.md` to reflect what actually landed, citing the file/module
   or evidence path for each (Constitution Principle XI — a row is not done without evidence).
-- [ ] T072 Run `quickstart.md` end to end (all 8 steps) as final validation; run `mypy --strict`,
-  `ruff check`, and the full `pytest` suite and confirm all pass in CI.
+  Every row is ☑ except D8 (blocked on T070).
+- [X] T072 Run `quickstart.md` end to end (all 8 steps) as final validation; run `mypy --strict`,
+  `ruff check`, and the full `pytest` suite and confirm all pass in CI. Steps 1–5 and 8
+  live-verified this phase (two real inconsistencies found and fixed: `variant-a`/`variant-b`
+  hyphenation vs. the actual `variant_a`/`variant_b` convention, and step 6's
+  `unexpected_dialog` trigger not applying to `lookup-member-balance`'s flow — corrected to
+  `no_such_member`, the fault actually exercised in `evidence/runs/replay-e9c02bee/`); steps
+  6–7 live-verified in Phases 6–7 and spot-checked again this phase after `distill.py`'s and
+  `config/allowlist.yaml`'s Phase 8 fixes. `mypy --strict`/`ruff check`/`pytest` (85/85) all
+  pass locally; "confirm in CI" is not verifiable without D8's hosted repo actually triggering
+  `.github/workflows/ci.yml`.
 
 ---
 

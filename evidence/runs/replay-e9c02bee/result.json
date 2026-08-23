@@ -1,0 +1,7 @@
+{
+  "status": "hard_failure",
+  "failed_step_index": 2,
+  "expected": "output 'savings_balance' resolvable",
+  "observed": "no matching element",
+  "error": "operator marked failed: confirmed: mock console has no_such_member fault active for this session; savings_balance is genuinely not on screen"
+}

@@ -17,7 +17,7 @@ and `contracts/` for the shapes referenced below. Commands assume the CLI contra
 Everything except the discovery LLM call runs fully local and offline:
 
 ```bash
-uv run cua serve-mock --institution variant-a --port 8000 &
+uv run cua serve-mock --institution variant_a --port 8000 &
 uv run cua serve-console --port 8100 &
 ```
 
@@ -62,7 +62,7 @@ boundary made observable (Constitution II), not just asserted.
 
 ```bash
 uv run cua replay lookup-member-balance --param member_id=99999   # triggers no_such_member naturally
-uv run cua serve-mock --institution variant-a --port 8000 --fault validation_error &   # separate faulted session for the sub-account flow
+uv run cua serve-mock --institution variant_a --port 8000 --fault validation_error &   # separate faulted session for the sub-account flow
 ```
 
 Expected: the no-such-member case returns `status: business_outcome`, `code: MEMBER_NOT_FOUND`
@@ -72,25 +72,40 @@ against whichever capability exercises that fault, and confirm each resolves to 
 
 ## 6. Human escalation and handoff (spec SC-004, User Story 4)
 
+`unexpected_dialog` only fires on the sub-account confirmation page, which
+`lookup-member-balance` never visits — Playwright auto-dismisses that dialog silently anyway
+(see `/REPORT.md`), so it isn't a real trigger for this capability. `no_such_member` is: with
+that fault active, `lookup-member-balance`'s declared `savings_balance` output genuinely
+cannot be found on screen, which is exactly the "no matching outcome, no matching recovery
+policy" condition that raises a real `InterventionRequest` — live-verified this way
+(`evidence/runs/replay-e9c02bee/`).
+
 ```bash
-uv run cua serve-mock --institution variant-a --port 8000 --fault unexpected_dialog &
+uv run cua serve-mock --institution variant_a --port 8000 --fault no_such_member &
+uv run cua serve-console --port 8100 &
 uv run cua replay lookup-member-balance --param member_id=12345
 ```
 
 Expected: the replay pauses, an `InterventionRequest` appears at `http://localhost:8100/interventions`,
-showing goal/step/screenshot/reason. Manually dismiss the dialog in the same headed browser
-window, click **Resume** with a note. Expected: the run re-observes, re-verifies its checkpoint,
-and either completes or reports its next real outcome — never blindly continues.
+showing goal/step/screenshot/reason. Inspect it, then resolve it — **Resume** with a note if
+you've changed something that would make the output resolvable now (the run re-observes,
+re-verifies, and retries — never blindly continuing), or **Fail**/**Abort** with a note
+otherwise, exactly as `evidence/runs/replay-e9c02bee/` shows.
 
 ## 7. Cross-institution reuse via override (spec SC-007, User Story 5)
 
+`InstitutionOverride.target_overrides` patches only `TargetSignal` lists (not a step's
+literal `NavigateAction.url`), so this only works when both institutions serve the same
+routes on the same host:port — the realistic case for two branded configurations of the same
+vendor product. Stop the `variant_a` server from step 1 first, then:
+
 ```bash
-uv run cua serve-mock --institution variant-b --port 8001 &
-uv run cua replay lookup-member-balance --institution variant-b --param member_id=12345
+uv run cua serve-mock --institution variant_b --port 8000 &
+uv run cua replay lookup-member-balance --institution variant_b --param member_id=12345
 ```
 
-Expected: succeeds against the differently-branded `variant-b` console using
-`capabilities/lookup-member-balance/overrides/variant-b.yaml`, with zero changes to
+Expected: succeeds against the differently-branded `variant_b` console using
+`capabilities/lookup-member-balance/overrides/variant_b.yaml`, with zero changes to
 `v1.yaml` itself.
 
 ## 8. Inspect evidence

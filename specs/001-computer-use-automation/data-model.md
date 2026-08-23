@@ -121,6 +121,14 @@ One ordered step in a capability (FR-007).
 | `checkpoint` | `Checkpoint` | Verified before proceeding (FR-011, FR-022) |
 | `human_confirmed_when_recorded` | `bool` | Required to be `True` before this step's risk classification (if risky) may run unattended in an approved artifact (FR-030) |
 
+`distill.py` always emits `steps[0]` as a synthetic entry step (`NavigateAction(url=
+DiscoveryRun.target_entry_point)`) — the deterministic first navigate `run_discovery()`
+performs before its decision loop starts is never itself a `DiscoveryDecision`, so without
+this every distilled artifact would have no step telling replay where to start (found via a
+real discovery run — `evidence/runs/discover-5545f083/` — the first one produced before this
+existed left `replay/executor.py` observing `about:blank`). Every model-decided step is
+shifted to index 1+.
+
 ### `InputParamSpec` / `OutputFieldSpec`
 
 | Field | Type | Notes |
@@ -131,6 +139,7 @@ One ordered step in a capability (FR-007).
 | `validation` | `ValidationRule \| None` | e.g. regex, min/max, enum values (FR-009) |
 | `secret` | `bool` | If `True`, value is never written unredacted anywhere (FR-031); artifacts reference it symbolically |
 | `description` | `str` | |
+| `source` | `TargetDescriptor \| None` | **`OutputFieldSpec` only**, added during US2 implementation: where on screen to re-read this output's value during replay. Without it, replay could only return the stale value observed at discovery time — never built for `InputParamSpec`, which has no notion of an on-screen source. |
 
 ### `CapabilitySpec`
 
@@ -182,9 +191,11 @@ One recorded model decision (FR-005).
 | Field | Type | Notes |
 |---|---|---|
 | `step_index` | `int` | |
-| `observation` | `Observation` | What the model saw |
+| `observation` | `Observation` | What the model saw before deciding (pre-action state) |
 | `chosen_action` | `Action` | What it decided |
 | `reasoning` | `str` | Stated reasoning — becomes part of the recorded `Checkpoint` for this step |
+| `post_observation` | `Observation` | The re-observed state immediately after the action (from `ActionResult.post_observation`), added during US1 implementation — this, not `observation`, is what a step's `Checkpoint.condition` is derived from; a condition built from the pre-action state would be tautologically always-true |
+| `succeeded` | `bool` | Whether the action itself reported success (from `ActionResult.succeeded`) |
 | `expected_postcondition` | `str` | Also becomes part of the recorded `Checkpoint` |
 
 ### `DiscoveryRun`
@@ -195,8 +206,11 @@ One recorded model decision (FR-005).
 | `goal` | `str` | |
 | `target_entry_point` | `str` | |
 | `decisions` | `list[DiscoveryDecision]` | |
-| `stop_reason` | `Literal["goal_reached","step_budget","timeout","dead_end"]` | (FR-003) |
+| `stop_reason` | `Literal["goal_reached","step_budget","timeout","dead_end","policy_refused"]` | (FR-003; `policy_refused` added during US1 implementation — the model's chosen action failed `authorize()`, e.g. outside the allowlist. Distinct from `dead_end`: a single refusal, not a repeated-no-progress pattern. Exercised by User Story 3's independent test.) |
 | `resulting_artifact_ref` | `str \| None` | Set only if `stop_reason == "goal_reached"` |
+| `finish_summary` | `str \| None` | Set only if `stop_reason == "goal_reached"` — the model's own stated summary of what it accomplished, from the `finish_goal` tool call (see `discovery/llm_client.py`) |
+| `declared_output_sources` | `dict[str, TargetDescriptor]` | Set only if `stop_reason == "goal_reached"` — for each declared output, WHERE on screen the model pointed (an `element_ref` from the inventory, resolved into a real `TargetDescriptor` the same way action targets are). `discovery/distill.py` uses this to populate `OutputFieldSpec.source` so replay can re-read the value live, not just replay the discovery-time snapshot. Renamed/reshaped from an earlier `declared_outputs: dict[str, str]` (raw values only) once it became clear replay had no way to re-extract a value with no source reference — see R3.4. |
+| `declared_output_values` | `dict[str, str]` | The value observed at each output's location *at discovery time* — informational/evidence only (e.g. for the CLI's post-discovery summary); replay never trusts this, it always re-reads live via `declared_output_sources`. |
 
 ## Replay
 
