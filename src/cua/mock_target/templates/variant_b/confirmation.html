@@ -1,0 +1,20 @@
+<html>
+<body bgcolor="#f4f7f4">
+{% if show_dialog %}
+<script>
+window.onload = function() {
+  confirm("This member has a pending hold. Open the sub-account anyway?");
+};
+</script>
+{% endif %}
+<table border="1" cellpadding="6" width="100%"><tr><td>
+<b>Sub-Account Opened</b>
+</td></tr></table>
+<table border="0" cellpadding="4">
+<tr><td>Member:</td><td>{{ member.name }} (Member #{{ member.member_id }})</td></tr>
+<tr><td>Sub-Account Type:</td><td>{{ accountType }}</td></tr>
+<tr><td>Opening Deposit:</td><td>${{ initialDeposit }}</td></tr>
+<tr><td>Nickname:</td><td>{{ nickname }}</td></tr>
+</table>
+</body>
+</html>

@@ -1,0 +1,26 @@
+<html>
+<body bgcolor="#f4f7f4">
+<table border="1" cellpadding="6" cellspacing="0" width="100%">
+<tr><td>
+<form name="lookupForm" method="post" action="/search">
+<table border="0" cellpadding="4">
+<tr>
+  <td>
+    <input type="button" value="Find Member"
+           onclick="document.forms['lookupForm'].submit()">
+  </td>
+  <td>Member Number:</td>
+  <td>
+    <input type="text" name="memberId" size="12">
+    <input type="hidden" name="memberId" value="">
+  </td>
+</tr>
+</table>
+</form>
+</td></tr>
+</table>
+<table border="0" cellpadding="4">
+<tr><td><i>Enter a member number and click Find Member to look up account balances.</i></td></tr>
+</table>
+</body>
+</html>
