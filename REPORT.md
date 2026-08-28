@@ -184,9 +184,7 @@ fields before the run starts (a future `--secret-field` flag) — see Cuts.
 
 ## Cuts
 
-- **D8 (public git repository) is outstanding.** A remote is configured
-  (`github.com/Rikhila0717/interfaceAI`), but nothing has been pushed yet, and pushing is a
-  deliberate action for the repository owner, not something taken unilaterally.
+
 - **Discovery-time secret redaction is not yet proactive** — see Safety's Known gap. The
   redaction pipeline itself already supports registering a value the moment it's known; what's
   missing is a way to declare a secret field *before* a run starts rather than after.
