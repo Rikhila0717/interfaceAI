@@ -91,9 +91,7 @@ def _is_worth_showing(element: ObservedElement) -> bool:
     if element.role in _ALWAYS_SHOW_ROLES:
         return True
     return bool(
-        element.accessible_name
-        or element.attributes.get("text")
-        or element.attributes.get("value")
+        element.accessible_name or element.attributes.get("text") or element.attributes.get("value")
     )
 
 

@@ -282,9 +282,7 @@ def run_discovery(
             try:
                 post_handoff_observation = adapter.observe()
             except SurfaceUnavailableError as exc:
-                evidence.log_event(
-                    "surface_unavailable", detail=str(exc), step_index=step_index
-                )
+                evidence.log_event("surface_unavailable", detail=str(exc), step_index=step_index)
                 stop_reason = "surface_unavailable"
                 break
             post_ref = lease_store.record_post_handoff_observation(run_id, post_handoff_observation)

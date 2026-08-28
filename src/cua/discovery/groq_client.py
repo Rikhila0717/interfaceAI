@@ -280,9 +280,7 @@ class GroqLLMClient:
         ]
         if history_summary:
             for line in history_summary.split("\n"):
-                messages.append(
-                    ChatCompletionAssistantMessageParam(role="assistant", content=line)
-                )
+                messages.append(ChatCompletionAssistantMessageParam(role="assistant", content=line))
         else:
             messages.append(
                 ChatCompletionUserMessageParam(

@@ -61,9 +61,7 @@ class AlwaysProgressingAdapter:
         return _observation(f"state-{self._count}")
 
     def act(self, action: Action) -> ActionResult:
-        return ActionResult(
-            action=action, succeeded=True, post_observation=_observation("acted")
-        )
+        return ActionResult(action=action, succeeded=True, post_observation=_observation("acted"))
 
 
 class RecordsHistoryThenFinishesLLM:
