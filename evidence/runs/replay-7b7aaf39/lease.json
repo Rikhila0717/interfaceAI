@@ -1,0 +1,1 @@
+{"session_id":"replay-7b7aaf39","holder":"human","acquired_at":"2026-08-25T19:39:28.863425Z","human_note":"Confirmed no_such_member fault makes savings_balance unresolvable; failing run as expected.","pre_handoff_observation_ref":"evidence/runs/replay-7b7aaf39/step_0002_observation.json","post_handoff_observation_ref":null}

@@ -1,0 +1,7 @@
+{
+  "status": "hard_failure",
+  "failed_step_index": 1,
+  "expected": "textbox element (e5)",
+  "observed": "no matching element",
+  "error": "operator marked failed: investigating apparent flakiness (page reverted to about:blank between observations) \u2014 failing this run to retry cleanly"
+}

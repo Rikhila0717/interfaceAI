@@ -119,9 +119,25 @@ outcome_overrides:
   MEMBER_NOT_FOUND:
     kind: text_present
     value: "Account holder not on file"
+checkpoint_overrides:
+  "2":   # StepSpec.index as string key, same convention as target_overrides
+    kind: text_present
+    value: "Acct Holder: Jordan Rivera"
+success_condition_override:
+  kind: text_present
+  value: "Acct Holder: Jordan Rivera"
 ```
 
-Loading an artifact for a given `institution_id` merges the override's `target_overrides` and
-`outcome_overrides` over the base artifact's `steps[*].action_template.target.signals` and
-`known_outcomes[*].detection` respectively; everything else (step order, parameters, outputs,
-success condition) is untouched — this is what "patch, not re-record" means (FR-018).
+Loading an artifact for a given `institution_id` merges the override's `target_overrides`,
+`outcome_overrides`, `checkpoint_overrides`, and `success_condition_override` over the base
+artifact's `steps[*].action_template.target.signals`, `known_outcomes[*].detection`,
+`steps[*].checkpoint.condition`, and `success_condition.condition` respectively; step order,
+parameters, and outputs are always untouched — this is what "patch, not re-record" means
+(FR-018). `checkpoint_overrides`/`success_condition_override` are a deliberate extension
+beyond FR-018's literal wording ("control targets or business-outcome definitions"): a
+per-step checkpoint or the overall success condition can be exactly as institution-specific
+as a business-outcome's `text_present` detection once it's built from real on-screen content
+rather than a `url_matches` that happens to be constant on a `<frameset>` app — see
+`/REPORT.md` Heterogeneity & multi-tenant for the live-verified example
+(`capabilities/lookup-member-balance/overrides/variant_b.yaml`) and the reasoning for treating
+this as necessary infrastructure for FR-018/R7.2 rather than unrelated new scope.

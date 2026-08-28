@@ -453,7 +453,7 @@ even though its task IDs are numerically higher.
   Protocol from `discovery/llm_client.py`): a single `perform_action` tool declared with a real
   `oneOf`-based JSON Schema over the `Action` discriminated union (per the plan's decision to
   use Groq/OpenAI-compatible native `oneOf` support instead of Gemini's
-  one-function-per-Action-kind workaround), using `meta-llama/llama-4-scout-17b-16e-instruct`
+  one-function-per-Action-kind workaround), using `openai/gpt-oss-120b`
   as the default model, importing `_resolve_target()`/`_current_value()` from
   `discovery/target_resolution.py` (T075). Done: `discovery/groq_client.py` +
   `discovery/prompts/discovery_groq_v1.md`; `groq>=1.6.0` added to `pyproject.toml`.
@@ -479,7 +479,7 @@ even though its task IDs are numerically higher.
   crash. Add `GROQ_API_KEY=` to `.env.example` with a comment noting it's optional. Done.
 - [X] T080 Wire `cli/main.py::discover()` to construct a `FallbackLLMClient` (T077) wrapping the
   existing Gemini client only when `GROQ_API_KEY` is set (T079), else behave exactly as today.
-  Add the `--fallback-model` CLI flag (default `meta-llama/llama-4-scout-17b-16e-instruct`),
+  Add the `--fallback-model` CLI flag (default `openai/gpt-oss-120b`),
   symmetric with the existing `--model` flag, per `contracts/cli.md`. Done.
 - [X] T081 Update `tests/boundary/test_determinism_boundary.py`'s forbidden-import check from a
   single hardcoded `google.genai` name to a list of forbidden provider-SDK module prefixes
@@ -492,10 +492,80 @@ even though its task IDs are numerically higher.
   internal retry exhausted, not a normal action failure). Done: `/REPORT.md` Cuts section.
 
 `mypy --strict`, `ruff check`, and the full `pytest` suite (90/90) all pass locally after this
-phase. Not yet live-tested against the real Groq API (no `GROQ_API_KEY` configured in this
-environment) — the unit-tested fallback logic and the two clients' plain-Python construction
-are verified; a genuine `cua discover` run that actually falls back to Groq mid-session is
-still open, consistent with this phase being beyond assignment scope and not blocking D1–D8.
+phase. Live-tested end to end against the real Groq API: `GEMINI_API_KEY` intentionally
+invalidated → real Gemini `ClientError` (400) → `FallbackLLMClient` switched to Groq → three
+real, correctly-reasoned decisions (`type`, `click`, `read`) via `openai/gpt-oss-120b` —
+evidence at `evidence/runs/discover-d702e013/`. This test also forced a fallback-model
+correction: the originally-pinned `meta-llama/llama-4-scout-17b-16e-instruct` has been fully
+removed from Groq's catalog (a real 404), and no currently-available Groq model accepts an
+image input at all (confirmed via a direct probe) — `DEFAULT_MODEL` is now `openai/gpt-oss-
+120b` and the Groq path sends text-only content, dropping the screenshot (supporting context
+per FR-004; the accessibility-tree inventory is unaffected). See research.md's dated entry for
+the full account. That same run also surfaced an unrelated, pre-existing bug — a long-idle
+(~37 min) headed browser became unreachable when a `dead_end` intervention was resumed,
+crashing the process with an uncaught `TargetClosedError`. Unrelated to this phase, but fixed
+while here: a new `SurfaceUnavailableError` (`surface/protocol.py`) is now part of
+`SurfaceAdapter.observe()`'s contract, caught cleanly at every `observe()`/`act()` call site
+in `discovery/loop.py` as a new `surface_unavailable` `StopReason` — see `/REPORT.md`
+Determinism & error handling, `docs/requirements-traceability.md` R1.3/R6.4, and
+`tests/unit/test_discovery_surface_unavailable.py`.
+
+### LLM Provider Fallback: cost & reliability hardening (T083-T087)
+
+A manual-testing run of this feature (Scenario 1, `manual-tests.md`) exhausted a real Groq
+free-tier rate limit and crashed with an uncaught `groq.RateLimitError`. Still beyond
+assignment scope, maps to no requirement ID — see research.md's 2026-08-24 dated entry for
+the full design, including alternatives investigated and explicitly declined (server-side
+conversation state, a retry queue, a smaller default model).
+
+- [X] T083 [P] Bound `history_summary` (`discovery/loop.py`, `HISTORY_WINDOW = 15`) — computed
+  fresh each call from the last N decisions instead of accumulated unboundedly, with an
+  omission marker when truncated. Done: `_bounded_history_summary()`; `tests/unit/
+  test_discovery_history_bounding.py`.
+- [X] T084 [P] Extract and lossless-trim `serialize_inventory()` into
+  `discovery/target_resolution.py` (previously duplicated verbatim in `llm_client.py` and
+  `groq_client.py`) — omits empty/default JSON keys, skips genuinely unreferenceable elements,
+  keeps `ref` numbering aligned to each element's original index. Done: `tests/unit/
+  test_target_resolution.py`.
+- [X] T085 Restructure `GroqLLMClient`'s request into real multi-turn `messages` (system,
+  stable `"Goal: ..."`, one message per bounded history line, always-fresh inventory last)
+  instead of one flattened string, so Groq's automatic prefix-based prompt caching can apply.
+  Live-verified against the real Groq API post-change. Done: `tests/unit/test_groq_client.py`.
+- [X] T086 [P] Raise `GroqLLMClient`'s `max_retries` to 5 (default 2). Done.
+- [X] T087 Add `LLMUnavailableError` (`discovery/llm_client.py`) and a new `llm_unavailable`
+  `StopReason`, raised by `GroqLLMClient` when `groq.APIError` survives every retry, caught at
+  `loop.py`'s `decide()` call site. Deliberately not raised by `LLMClient` (Gemini) —
+  `FallbackLLMClient` needs the raw `ServerError`/`ClientError` to decide whether to fall back
+  at all. Done: `docs/requirements-traceability.md` R1.3; `tests/unit/
+  test_discovery_history_bounding.py`, `tests/unit/test_groq_client.py`.
+
+`mypy --strict`, `ruff check`, and the full `pytest` suite (104/104) all pass locally after
+this phase.
+
+### Two real bugs found by the first live run under the hardening above (T088-T089)
+
+Manually running the `manual-tests.md` Scenario 1 goal surfaced two genuine bugs, both traced
+against real evidence (observation snapshots, run timestamps), not guessed, and both fixed.
+
+- [X] T088 [P] Fix `target_resolution.py::_is_worth_showing()` — the "lossless" inventory
+  filter from T084 was silently hiding every empty, not-yet-filled-in form field (same shape
+  as a genuinely blank decorative element), causing two live runs in a row to reference an
+  adjacent label instead of the real, now-invisible textbox. Interactive roles (`textbox`,
+  `searchbox`, `checkbox`, `radio`, `combobox`, `button`, `link`) are now always shown
+  regardless of content; only structural/decorative roles are skipped when blank. Done:
+  `tests/unit/test_target_resolution.py::test_blank_interactive_elements_are_never_skipped`;
+  live-verified — a retried discovery run correctly typed into the real `memberId`/deposit/
+  nickname fields afterward.
+- [X] T089 Fix `loop.py`'s `timeout_seconds` counting time spent waiting for a human to
+  resolve an intervention — a run whose real work took ~30s timed out immediately after a
+  human took 4m49s to resolve a `dead_end` escalation. Added a `paused_seconds` accumulator
+  excluding `wait_for_resolution()` time from the elapsed-time check. Provider-agnostic, same
+  treatment as `surface_unavailable`/`llm_unavailable`. Done:
+  `docs/requirements-traceability.md` R1.3/R6.4; `tests/unit/
+  test_discovery_timeout_pauses_for_intervention.py`.
+
+`mypy --strict`, `ruff check`, and the full `pytest` suite (106/106) all pass locally after
+this block.
 
 ---
 

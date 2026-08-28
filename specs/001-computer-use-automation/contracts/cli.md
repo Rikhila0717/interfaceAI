@@ -35,7 +35,7 @@ cua discover --goal "look up member 12345 and read their current savings balance
 - **Optional — LLM provider fallback** (maps to no requirement ID; operational resilience
   addition, see research.md "LLM provider fallback"): if `GROQ_API_KEY` is also set, a Gemini
   failure (not a normal action failure — an actual provider-level error, after Gemini's own
-  retry is exhausted) falls back to Groq (`meta-llama/llama-4-scout-17b-16e-instruct` by
+  retry is exhausted) falls back to Groq (`openai/gpt-oss-120b` by
   default, `--fallback-model` to override) for the remainder of that run. Absent
   `GROQ_API_KEY`, `cua discover` behaves exactly as it does today — Gemini-only, no fallback.
 

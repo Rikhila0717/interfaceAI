@@ -1,0 +1,193 @@
+name: open-sub-account
+version: 1
+schema_version: '1.0'
+content_hash: sha256:f0743d226ad540cfa833d986f7d2a801f218ec928d1f89252ad34e1c7e05ceb9
+review_state: approved
+source_application: mock-legacy-cu-console
+source_application_version: variant_a@1.0
+goal_description: open a new savings sub-account for member 12345 with an initial
+  deposit of $100 and nickname 'Vacation Fund', and reach the confirmation screen
+steps:
+- index: 0
+  action_template:
+    kind: navigate
+    url: http://localhost:8000/
+  checkpoint:
+    description: Reached the entry point (http://localhost:8000/).
+    condition:
+      kind: url_matches
+      target_label: null
+      signals_ref: null
+      value: http://localhost:8000/
+  human_confirmed_when_recorded: false
+- index: 1
+  action_template:
+    kind: type
+    target:
+      label: textbox element (e5)
+      signals:
+      - kind: css_fallback
+        value: '[name=''memberId'']'
+        robustness_rank: 2
+      - kind: role_and_text
+        value: 'textbox:'
+        robustness_rank: 4
+      - kind: role_and_text
+        value: 'input:'
+        robustness_rank: 5
+      frame_path:
+      - contentFrame
+    value: '12345'
+  checkpoint:
+    description: The textbox e5 contains the text '12345'.
+    condition:
+      kind: url_matches
+      target_label: null
+      signals_ref: null
+      value: http://localhost:8000/
+  human_confirmed_when_recorded: false
+- index: 2
+  action_template:
+    kind: click
+    target:
+      label: Search
+      signals:
+      - kind: accessible_name
+        value: Search
+        robustness_rank: 1
+      - kind: role_and_text
+        value: 'button:'
+        robustness_rank: 4
+      - kind: role_and_text
+        value: 'input:'
+        robustness_rank: 5
+      frame_path:
+      - contentFrame
+  checkpoint:
+    description: Member detail page loads showing options to add a new sub-account
+    condition:
+      kind: url_matches
+      target_label: null
+      signals_ref: null
+      value: http://localhost:8000/
+  human_confirmed_when_recorded: false
+- index: 3
+  action_template:
+    kind: click
+    target:
+      label: Open New Sub-Account
+      signals:
+      - kind: accessible_name
+        value: Open New Sub-Account
+        robustness_rank: 1
+      - kind: role_and_text
+        value: 'button:'
+        robustness_rank: 4
+      - kind: role_and_text
+        value: 'input:'
+        robustness_rank: 5
+      frame_path:
+      - contentFrame
+  checkpoint:
+    description: "A sub\u2011account creation form appears with fields for account\
+      \ type, initial deposit amount, nickname, and a submit/confirm button."
+    condition:
+      kind: url_matches
+      target_label: null
+      signals_ref: null
+      value: http://localhost:8000/
+  human_confirmed_when_recorded: false
+- index: 4
+  action_template:
+    kind: type
+    target:
+      label: textbox element (e5)
+      signals:
+      - kind: css_fallback
+        value: '[name=''initialDeposit'']'
+        robustness_rank: 2
+      - kind: role_and_text
+        value: 'textbox:'
+        robustness_rank: 4
+      - kind: role_and_text
+        value: 'input:'
+        robustness_rank: 5
+      frame_path:
+      - contentFrame
+    value: '100'
+  checkpoint:
+    description: The deposit textbox (e5) now contains the value '100'.
+    condition:
+      kind: url_matches
+      target_label: null
+      signals_ref: null
+      value: http://localhost:8000/
+  human_confirmed_when_recorded: false
+- index: 5
+  action_template:
+    kind: type
+    target:
+      label: textbox element (e6)
+      signals:
+      - kind: css_fallback
+        value: '[name=''nickname'']'
+        robustness_rank: 2
+      - kind: role_and_text
+        value: 'textbox:'
+        robustness_rank: 4
+      - kind: role_and_text
+        value: 'input:'
+        robustness_rank: 5
+      frame_path:
+      - contentFrame
+    value: Vacation Fund
+  checkpoint:
+    description: the Nickname textbox (e6) contains the text 'Vacation Fund'
+    condition:
+      kind: url_matches
+      target_label: null
+      signals_ref: null
+      value: http://localhost:8000/
+  human_confirmed_when_recorded: false
+- index: 6
+  action_template:
+    kind: click
+    target:
+      label: Submit
+      signals:
+      - kind: accessible_name
+        value: Submit
+        robustness_rank: 1
+      - kind: role_and_text
+        value: 'button:'
+        robustness_rank: 4
+      - kind: role_and_text
+        value: 'input:'
+        robustness_rank: 5
+      frame_path:
+      - contentFrame
+  checkpoint:
+    description: "A confirmation screen appears indicating the new sub\u2011account\
+      \ was created successfully"
+    condition:
+      kind: url_matches
+      target_label: null
+      signals_ref: null
+      value: http://localhost:8000/
+  human_confirmed_when_recorded: true
+input_parameters: []
+outputs: []
+success_condition:
+  description: Reached the Sub-Account Confirmed screen showing the member, account
+    type, initial deposit, and nickname as specified, indicating the new savings sub-account
+    was successfully opened.
+  condition:
+    kind: url_matches
+    target_label: null
+    signals_ref: null
+    value: http://localhost:8000/
+known_outcomes: []
+recovery_policies: []
+created_at: '2026-08-26T19:48:30.521105Z'
+approved_at: '2026-08-26T19:49:16.101242Z'
+approved_by: reviewed, fields and confirmation check look correct

@@ -1,0 +1,470 @@
+{
+  "run_id": "discover-60fcf39d",
+  "step_index": 7,
+  "url": "http://localhost:8000/",
+  "elements": [
+    {
+      "frame_path": [
+        "topFrame"
+      ],
+      "role": "table",
+      "accessible_name": "MEADOWBROOK CREDIT UNION \u2014 Member Servicing Console\tOperator: teller01",
+      "bounds": {
+        "x": 0.0,
+        "y": 0.0,
+        "width": 1280.0,
+        "height": 29.0
+      },
+      "attributes": {
+        "id": "",
+        "name": "",
+        "text": "MEADOWBROOK CREDIT UNION \u2014 Member Servicing Console\tOperator: teller01",
+        "tag": "table",
+        "value": ""
+      }
+    },
+    {
+      "frame_path": [
+        "topFrame"
+      ],
+      "role": "row",
+      "accessible_name": "MEADOWBROOK CREDIT UNION \u2014 Member Servicing Console\tOperator: teller01",
+      "bounds": {
+        "x": 0.0,
+        "y": 0.0,
+        "width": 1280.0,
+        "height": 29.0
+      },
+      "attributes": {
+        "id": "",
+        "name": "",
+        "text": "MEADOWBROOK CREDIT UNION \u2014 Member Servicing Console\tOperator: teller01",
+        "tag": "tr",
+        "value": ""
+      }
+    },
+    {
+      "frame_path": [
+        "topFrame"
+      ],
+      "role": "cell",
+      "accessible_name": "MEADOWBROOK CREDIT UNION \u2014 Member Servicing Console",
+      "bounds": {
+        "x": 0.0,
+        "y": 0.0,
+        "width": 1064.1171875,
+        "height": 29.0
+      },
+      "attributes": {
+        "id": "",
+        "name": "",
+        "text": "MEADOWBROOK CREDIT UNION \u2014 Member Servicing Console",
+        "tag": "td",
+        "value": ""
+      }
+    },
+    {
+      "frame_path": [
+        "topFrame"
+      ],
+      "role": "cell",
+      "accessible_name": "Operator: teller01",
+      "bounds": {
+        "x": 1064.1171875,
+        "y": 0.0,
+        "width": 215.8828125,
+        "height": 29.0
+      },
+      "attributes": {
+        "id": "",
+        "name": "",
+        "text": "Operator: teller01",
+        "tag": "td",
+        "value": ""
+      }
+    },
+    {
+      "frame_path": [
+        "contentFrame"
+      ],
+      "role": "button",
+      "accessible_name": "Submit",
+      "bounds": {
+        "x": 14.0,
+        "y": 215.5,
+        "width": 57.4921875,
+        "height": 21.5
+      },
+      "attributes": {
+        "id": "",
+        "name": "",
+        "text": "",
+        "tag": "input",
+        "value": "Submit"
+      }
+    },
+    {
+      "frame_path": [
+        "contentFrame"
+      ],
+      "role": "textbox",
+      "accessible_name": null,
+      "bounds": {
+        "x": 143.0859375,
+        "y": 152.5,
+        "width": 80.0,
+        "height": 21.5
+      },
+      "attributes": {
+        "id": "",
+        "name": "initialDeposit",
+        "text": "",
+        "tag": "input",
+        "value": ""
+      }
+    },
+    {
+      "frame_path": [
+        "contentFrame"
+      ],
+      "role": "textbox",
+      "accessible_name": null,
+      "bounds": {
+        "x": 143.0859375,
+        "y": 184.0,
+        "width": 147.0,
+        "height": 21.5
+      },
+      "attributes": {
+        "id": "",
+        "name": "nickname",
+        "text": "",
+        "tag": "input",
+        "value": ""
+      }
+    },
+    {
+      "frame_path": [
+        "contentFrame"
+      ],
+      "role": "combobox",
+      "accessible_name": "Savings\nChristmas Club\nVacation Club",
+      "bounds": {
+        "x": 143.0859375,
+        "y": 123.5,
+        "width": 113.5,
+        "height": 19.0
+      },
+      "attributes": {
+        "id": "",
+        "name": "accountType",
+        "text": "Savings\nChristmas Club\nVacation Club",
+        "tag": "select",
+        "value": "savings"
+      }
+    },
+    {
+      "frame_path": [
+        "contentFrame"
+      ],
+      "role": "table",
+      "accessible_name": "Open New Sub-Account for Jordan Rivera (ID 12345)",
+      "bounds": {
+        "x": 8.0,
+        "y": 79.0,
+        "width": 1264.0,
+        "height": 38.5
+      },
+      "attributes": {
+        "id": "",
+        "name": "",
+        "text": "Open New Sub-Account for Jordan Rivera (ID 12345)",
+        "tag": "table",
+        "value": ""
+      }
+    },
+    {
+      "frame_path": [
+        "contentFrame"
+      ],
+      "role": "table",
+      "accessible_name": "Account Type:\t\nSavings\nChristmas Club\nVacation Club\n\nInitial Deposit ($):\t\nNickname:\t\n",
+      "bounds": {
+        "x": 8.0,
+        "y": 117.5,
+        "width": 288.0859375,
+        "height": 125.5
+      },
+      "attributes": {
+        "id": "",
+        "name": "",
+        "text": "Account Type:\t\nSavings\nChristmas Club\nVacation Club\n\nInitial Deposit ($):\t\nNickname:\t\n",
+        "tag": "table",
+        "value": ""
+      }
+    },
+    {
+      "frame_path": [
+        "contentFrame"
+      ],
+      "role": "row",
+      "accessible_name": "Open New Sub-Account for Jordan Rivera (ID 12345)",
+      "bounds": {
+        "x": 11.0,
+        "y": 82.0,
+        "width": 1258.0,
+        "height": 32.5
+      },
+      "attributes": {
+        "id": "",
+        "name": "",
+        "text": "Open New Sub-Account for Jordan Rivera (ID 12345)",
+        "tag": "tr",
+        "value": ""
+      }
+    },
+    {
+      "frame_path": [
+        "contentFrame"
+      ],
+      "role": "row",
+      "accessible_name": "Account Type:\t\nSavings\nChristmas Club\nVacation Club",
+      "bounds": {
+        "x": 10.0,
+        "y": 119.5,
+        "width": 284.0859375,
+        "height": 27.0
+      },
+      "attributes": {
+        "id": "",
+        "name": "",
+        "text": "Account Type:\t\nSavings\nChristmas Club\nVacation Club",
+        "tag": "tr",
+        "value": ""
+      }
+    },
+    {
+      "frame_path": [
+        "contentFrame"
+      ],
+      "role": "row",
+      "accessible_name": "Initial Deposit ($):\t",
+      "bounds": {
+        "x": 10.0,
+        "y": 148.5,
+        "width": 284.0859375,
+        "height": 29.5
+      },
+      "attributes": {
+        "id": "",
+        "name": "",
+        "text": "Initial Deposit ($):\t",
+        "tag": "tr",
+        "value": ""
+      }
+    },
+    {
+      "frame_path": [
+        "contentFrame"
+      ],
+      "role": "row",
+      "accessible_name": "Nickname:\t",
+      "bounds": {
+        "x": 10.0,
+        "y": 180.0,
+        "width": 284.0859375,
+        "height": 29.5
+      },
+      "attributes": {
+        "id": "",
+        "name": "",
+        "text": "Nickname:\t",
+        "tag": "tr",
+        "value": ""
+      }
+    },
+    {
+      "frame_path": [
+        "contentFrame"
+      ],
+      "role": "row",
+      "accessible_name": null,
+      "bounds": {
+        "x": 10.0,
+        "y": 211.5,
+        "width": 284.0859375,
+        "height": 29.5
+      },
+      "attributes": {
+        "id": "",
+        "name": "",
+        "text": "",
+        "tag": "tr",
+        "value": ""
+      }
+    },
+    {
+      "frame_path": [
+        "contentFrame"
+      ],
+      "role": "cell",
+      "accessible_name": "Open New Sub-Account for Jordan Rivera (ID 12345)",
+      "bounds": {
+        "x": 11.0,
+        "y": 82.0,
+        "width": 1258.0,
+        "height": 32.5
+      },
+      "attributes": {
+        "id": "",
+        "name": "",
+        "text": "Open New Sub-Account for Jordan Rivera (ID 12345)",
+        "tag": "td",
+        "value": ""
+      }
+    },
+    {
+      "frame_path": [
+        "contentFrame"
+      ],
+      "role": "cell",
+      "accessible_name": "Account Type:",
+      "bounds": {
+        "x": 10.0,
+        "y": 119.5,
+        "width": 127.0859375,
+        "height": 27.0
+      },
+      "attributes": {
+        "id": "",
+        "name": "",
+        "text": "Account Type:",
+        "tag": "td",
+        "value": ""
+      }
+    },
+    {
+      "frame_path": [
+        "contentFrame"
+      ],
+      "role": "cell",
+      "accessible_name": "Savings\nChristmas Club\nVacation Club",
+      "bounds": {
+        "x": 139.0859375,
+        "y": 119.5,
+        "width": 155.0,
+        "height": 27.0
+      },
+      "attributes": {
+        "id": "",
+        "name": "",
+        "text": "Savings\nChristmas Club\nVacation Club",
+        "tag": "td",
+        "value": ""
+      }
+    },
+    {
+      "frame_path": [
+        "contentFrame"
+      ],
+      "role": "cell",
+      "accessible_name": "Initial Deposit ($):",
+      "bounds": {
+        "x": 10.0,
+        "y": 148.5,
+        "width": 127.0859375,
+        "height": 29.5
+      },
+      "attributes": {
+        "id": "",
+        "name": "",
+        "text": "Initial Deposit ($):",
+        "tag": "td",
+        "value": ""
+      }
+    },
+    {
+      "frame_path": [
+        "contentFrame"
+      ],
+      "role": "cell",
+      "accessible_name": null,
+      "bounds": {
+        "x": 139.0859375,
+        "y": 148.5,
+        "width": 155.0,
+        "height": 29.5
+      },
+      "attributes": {
+        "id": "",
+        "name": "",
+        "text": "",
+        "tag": "td",
+        "value": ""
+      }
+    },
+    {
+      "frame_path": [
+        "contentFrame"
+      ],
+      "role": "cell",
+      "accessible_name": "Nickname:",
+      "bounds": {
+        "x": 10.0,
+        "y": 180.0,
+        "width": 127.0859375,
+        "height": 29.5
+      },
+      "attributes": {
+        "id": "",
+        "name": "",
+        "text": "Nickname:",
+        "tag": "td",
+        "value": ""
+      }
+    },
+    {
+      "frame_path": [
+        "contentFrame"
+      ],
+      "role": "cell",
+      "accessible_name": null,
+      "bounds": {
+        "x": 139.0859375,
+        "y": 180.0,
+        "width": 155.0,
+        "height": 29.5
+      },
+      "attributes": {
+        "id": "",
+        "name": "",
+        "text": "",
+        "tag": "td",
+        "value": ""
+      }
+    },
+    {
+      "frame_path": [
+        "contentFrame"
+      ],
+      "role": "cell",
+      "accessible_name": null,
+      "bounds": {
+        "x": 10.0,
+        "y": 211.5,
+        "width": 284.0859375,
+        "height": 29.5
+      },
+      "attributes": {
+        "id": "",
+        "name": "",
+        "text": "",
+        "tag": "td",
+        "value": ""
+      }
+    }
+  ],
+  "screenshot_ref": "evidence/runs/discover-60fcf39d/step_0007.png",
+  "state_hash": "445eb82fa1b45372578194f6d8d0c901cf49112b1ef7c2fe116d032c03735c8e",
+  "captured_at": "2026-08-24T19:15:05.954740Z"
+}

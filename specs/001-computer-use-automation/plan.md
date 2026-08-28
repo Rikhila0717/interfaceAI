@@ -29,7 +29,7 @@ playwright (Python, Chromium headed — the one implemented surface adapter — 
 google-genai (official unified Google Gen AI SDK, called through one internal client —
 `gemini-flash-latest` primary / `gemini-flash-lite-latest` configurable — [R1.2]), the Groq
 Python SDK (or `openai` pointed at Groq's base URL — one thin internal client,
-`meta-llama/llama-4-scout-17b-16e-instruct`, active only when `GROQ_API_KEY` is set — a
+`openai/gpt-oss-120b`, active only when `GROQ_API_KEY` is set — a
 fallback provider for operational resilience; maps to no requirement ID, see research.md
 "LLM provider fallback"), fastapi + uvicorn (operator console and mock target
 app, server-rendered — [R6.1–R6.7, R4.4] for the console; [R1.5, N2] for the mock app),
@@ -236,13 +236,16 @@ src/cua/
 │   │                               # requirement ID (beyond assignment scope, see research.md)
 │   ├── fallback_client.py         # FallbackLLMClient — sticky per-run fallback orchestration,
 │   │                               # itself a DiscoveryLLM; no requirement ID (see above)
-│   ├── target_resolution.py       # element_ref -> TargetDescriptor reconstruction, shared by
-│   │                               # llm_client.py and groq_client.py, extracted so it is not
+│   ├── target_resolution.py       # element_ref -> TargetDescriptor reconstruction AND
+│   │                               # serialize_inventory() (lossless-trimmed prompt payload),
+│   │                               # shared by llm_client.py and groq_client.py so neither is
 │   │                               # duplicated between the two provider clients
-│   ├── loop.py                  # observe → decide → act loop, stopping conditions [R1.2, R1.3, R1.4, R5.1, N1]
+│   ├── loop.py                  # observe → decide → act loop, stopping conditions, bounded
+│   │                               # history_summary (HISTORY_WINDOW) [R1.2, R1.3, R1.4, R5.1, N1]
 │   ├── distill.py                 # discovery run → CapabilitySpec artifact [R2.1, R2.8]
 │   └── prompts/                    # versioned prompt files, not inline strings [R1.2]
-│       └── discovery_v1.md
+│       ├── discovery_v1.md          # Gemini system prompt
+│       └── discovery_groq_v1.md      # Groq system prompt (single perform_action tool shape)
 │
 ├── replay/                   # Imports NONE of discovery/ or any LLM provider SDK (Constitution II) [R3.1]
 │   ├── executor.py             # deterministic step executor [R3.1, R3.3, R3.4]

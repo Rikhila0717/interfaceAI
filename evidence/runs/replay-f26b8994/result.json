@@ -1,0 +1,7 @@
+{
+  "status": "hard_failure",
+  "failed_step_index": 2,
+  "expected": "Search",
+  "observed": "no matching element",
+  "error": "operator marked failed: test artifact of my own tooling mistake clearing the wrong session's fault; abandoning this run"
+}

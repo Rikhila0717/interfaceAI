@@ -181,6 +181,8 @@ replay resolves to that version unless the caller pins a specific `version`.
 | `institution_id` | `str` | Which variant this override is for |
 | `target_overrides` | `dict[str, list[TargetSignal]]` | Keyed by `StepSpec.index` (or a stable target label) → replacement signal list |
 | `outcome_overrides` | `dict[str, CheckpointCondition]` | Keyed by `OutcomeSignature.code` → replacement detection condition |
+| `checkpoint_overrides` | `dict[str, CheckpointCondition]` | Keyed by `StepSpec.index` → replacement `Checkpoint.condition`. A deliberate extension beyond FR-018's literal text ("control targets or business-outcome definitions"), added once `distill.py` started building real, content-based checkpoints instead of a `<frameset>`-app-trivial `url_matches` — a content-based checkpoint is exactly as institution-specific as an outcome's `text_present` detection, the same free-text-matching gap FR-018 already carves `outcome_overrides` out for (see `/REPORT.md` Heterogeneity & multi-tenant). |
+| `success_condition_override` | `CheckpointCondition \| None` | Replacement for `CapabilitySpec.success_condition.condition` wholesale — same rationale as `checkpoint_overrides`, one per artifact so no key. |
 
 ## Discovery
 
@@ -198,7 +200,7 @@ One recorded model decision (FR-005).
 | `succeeded` | `bool` | Whether the action itself reported success (from `ActionResult.succeeded`) |
 | `expected_postcondition` | `str` | Also becomes part of the recorded `Checkpoint` |
 | `provider` | `str` | Which `DiscoveryLLM` implementation produced this decision — e.g. `"gemini"` or `"groq"`. Added for the LLM-provider-fallback addition (beyond assignment scope, no requirement ID — see research.md): lets a reviewer see exactly when and why a run fell back, strengthening the existing structured-log requirement (FR-032/R5.1) rather than adding new scope. Always `"gemini"` until `GROQ_API_KEY` is set and a fallback actually occurs. |
-| `model` | `str` | The concrete model ID that produced this decision (e.g. `"gemini-flash-latest"`, `"meta-llama/llama-4-scout-17b-16e-instruct"`) — narrower than `provider`, since either provider's model choice can itself change (see the dated model-ID re-pin entries in research.md). |
+| `model` | `str` | The concrete model ID that produced this decision (e.g. `"gemini-flash-latest"`, `"openai/gpt-oss-120b"`) — narrower than `provider`, since either provider's model choice can itself change (see the dated model-ID re-pin entries in research.md). |
 
 ### `DiscoveryRun`
 
@@ -208,7 +210,7 @@ One recorded model decision (FR-005).
 | `goal` | `str` | |
 | `target_entry_point` | `str` | |
 | `decisions` | `list[DiscoveryDecision]` | |
-| `stop_reason` | `Literal["goal_reached","step_budget","timeout","dead_end","policy_refused"]` | (FR-003; `policy_refused` added during US1 implementation — the model's chosen action failed `authorize()`, e.g. outside the allowlist. Distinct from `dead_end`: a single refusal, not a repeated-no-progress pattern. Exercised by User Story 3's independent test.) |
+| `stop_reason` | `Literal["goal_reached","step_budget","timeout","dead_end","policy_refused","human_aborted","surface_unavailable","llm_unavailable"]` | (FR-003; `policy_refused` added during US1 implementation — the model's chosen action failed `authorize()`, e.g. outside the allowlist. Distinct from `dead_end`: a single refusal, not a repeated-no-progress pattern. Exercised by User Story 3's independent test. `human_aborted` added during User Story 4 — the operator chose to stop a `dead_end` escalation cleanly rather than resume/fail. `surface_unavailable` added beyond-assignment-scope-work-adjacent, found live: `SurfaceAdapter.observe()`/`act()` raising `SurfaceUnavailableError` — the surface itself (e.g. a closed browser) is gone, not just a failed action — is now a clean stop instead of an uncaught crash; see research.md's dated entry and `docs/requirements-traceability.md` R1.3. `llm_unavailable` added the same way for the LLM side of the seam — `LLMUnavailableError` raised when `GroqLLMClient` exhausts every retry against a rate-limited account; see research.md's 2026-08-24 dated entry.) |
 | `resulting_artifact_ref` | `str \| None` | Set only if `stop_reason == "goal_reached"` |
 | `finish_summary` | `str \| None` | Set only if `stop_reason == "goal_reached"` — the model's own stated summary of what it accomplished, from the `finish_goal` tool call (see `discovery/llm_client.py`) |
 | `declared_output_sources` | `dict[str, TargetDescriptor]` | Set only if `stop_reason == "goal_reached"` — for each declared output, WHERE on screen the model pointed (an `element_ref` from the inventory, resolved into a real `TargetDescriptor` the same way action targets are). `discovery/distill.py` uses this to populate `OutputFieldSpec.source` so replay can re-read the value live, not just replay the discovery-time snapshot. Renamed/reshaped from an earlier `declared_outputs: dict[str, str]` (raw values only) once it became clear replay had no way to re-extract a value with no source reference — see R3.4. |

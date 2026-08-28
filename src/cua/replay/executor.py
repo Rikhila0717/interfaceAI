@@ -11,7 +11,13 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from cua.artifact.models import CapabilitySpec, InputParamSpec, ReviewState, StepSpec
+from cua.artifact.models import (
+    CapabilitySpec,
+    CheckpointCondition,
+    InputParamSpec,
+    ReviewState,
+    StepSpec,
+)
 from cua.artifact.override import InstitutionOverride, apply_override
 from cua.control.lease import LeaseStore
 from cua.control.models import InterventionRequest
@@ -31,6 +37,7 @@ from cua.surface.protocol import (
     ReadAction,
     SelectAction,
     SurfaceAdapter,
+    SurfaceUnavailableError,
     TargetDescriptor,
     TypeAction,
 )
@@ -119,6 +126,18 @@ def _substitute_parameters(action: Action, parameters: dict[str, object]) -> Act
     if isinstance(action, KeyPressAction):
         return action.model_copy(update={"value": _substitute(action.value, parameters)})
     return action
+
+
+def _substitute_condition(
+    condition: CheckpointCondition, parameters: dict[str, object]
+) -> CheckpointCondition:
+    """Mirror of `_substitute_parameters` for a checkpoint's expected `value` — a
+    `field_value_equals`/`text_present` checkpoint built from a parameterized `{name}` typed
+    value must resolve against the same supplied parameter the action itself does, not the
+    literal placeholder text."""
+    if condition.value is None:
+        return condition
+    return condition.model_copy(update={"value": _substitute(condition.value, parameters)})
 
 
 def _target_of(action: Action) -> TargetDescriptor | None:
@@ -230,7 +249,8 @@ def execute_step(
         raise StepExecutionError(
             step.index, step.checkpoint.description, result.error or "action failed"
         )
-    if not evaluate_condition(step.checkpoint.condition, result.post_observation):
+    checkpoint_condition = _substitute_condition(step.checkpoint.condition, parameters)
+    if not evaluate_condition(checkpoint_condition, result.post_observation):
         raise StepExecutionError(
             step.index,
             step.checkpoint.description,
@@ -374,40 +394,81 @@ def replay_capability(
     drift_warnings: list[DriftWarning] = []
     recovery_attempts: dict[int, int] = {}
 
-    step_index = 0
-    while step_index < len(spec.steps):
-        step = spec.steps[step_index]
+    try:
+        step_index = 0
+        while step_index < len(spec.steps):
+            step = spec.steps[step_index]
 
-        if classify_risk(step.action_template) == "risky_irreversible" and not (
-            step.human_confirmed_when_recorded and spec.review_state == ReviewState.APPROVED
-        ):
-            # spec FR-030: a risky/irreversible step MAY run unattended only if it was
-            # human-confirmed when recorded AND the artifact is approved; otherwise replay
-            # MUST refuse. Refusal is a hard failure, not a business outcome or a recoverable
-            # condition — this is a genuine policy gate, not something the flow itself
-            # produced, so no known outcome or recovery policy should ever be expected to
-            # paper over it.
-            return ReplayHardFailure(
-                failed_step_index=step.index,
-                expected="risky step human-confirmed in an approved artifact",
-                observed=(
-                    f"human_confirmed_when_recorded={step.human_confirmed_when_recorded}, "
-                    f"review_state={spec.review_state.value}"
-                ),
-                error="refused: risky/irreversible step may not run unattended",
-            )
-
-        try:
-            drift_warnings.extend(
-                execute_step(
-                    step, adapter=adapter, policy=policy, parameters=parameters, evidence=evidence
+            if classify_risk(step.action_template) == "risky_irreversible" and not (
+                step.human_confirmed_when_recorded and spec.review_state == ReviewState.APPROVED
+            ):
+                # spec FR-030: a risky/irreversible step MAY run unattended only if it was
+                # human-confirmed when recorded AND the artifact is approved; otherwise replay
+                # MUST refuse. Refusal is a hard failure, not a business outcome or a recoverable
+                # condition — this is a genuine policy gate, not something the flow itself
+                # produced, so no known outcome or recovery policy should ever be expected to
+                # paper over it.
+                return ReplayHardFailure(
+                    failed_step_index=step.index,
+                    expected="risky step human-confirmed in an approved artifact",
+                    observed=(
+                        f"human_confirmed_when_recorded={step.human_confirmed_when_recorded}, "
+                        f"review_state={spec.review_state.value}"
+                    ),
+                    error="refused: risky/irreversible step may not run unattended",
                 )
-            )
-        except StepExecutionError as exc:
-            observation = adapter.observe()
-            attempts_used = recovery_attempts.get(step_index, 0)
+
+            try:
+                drift_warnings.extend(
+                    execute_step(
+                        step,
+                        adapter=adapter,
+                        policy=policy,
+                        parameters=parameters,
+                        evidence=evidence,
+                    )
+                )
+            except StepExecutionError as exc:
+                observation = adapter.observe()
+                attempts_used = recovery_attempts.get(step_index, 0)
+                classification = classify(
+                    spec, observation, adapter=adapter, recovery_attempts_used=attempts_used
+                )
+                if classification.kind == "business_outcome":
+                    assert classification.outcome is not None
+                    return ReplayBusinessOutcome(
+                        code=classification.outcome.code,
+                        description=classification.outcome.description,
+                    )
+                if classification.kind == "recovered":
+                    recovery_attempts[step_index] = attempts_used + 1
+                    continue
+                escalated = _escalate_unrecoverable(
+                    run_id=run_id,
+                    spec=spec,
+                    step_index=exc.step_index,
+                    observation=observation,
+                    expected=exc.expected,
+                    observed=exc.observed,
+                    error=str(exc),
+                    adapter=adapter,
+                    lease_store=lease_store,
+                    evidence=evidence,
+                )
+                if escalated is not None:
+                    return escalated
+                continue  # resumed — re-observing and re-verifying is exactly retrying the step
+            step_index += 1
+
+        final_check_index = len(spec.steps)
+        success_condition = _substitute_condition(spec.success_condition.condition, parameters)
+        while True:
+            final_observation = adapter.observe()
+            if evaluate_condition(success_condition, final_observation):
+                break
+            attempts_used = recovery_attempts.get(final_check_index, 0)
             classification = classify(
-                spec, observation, adapter=adapter, recovery_attempts_used=attempts_used
+                spec, final_observation, adapter=adapter, recovery_attempts_used=attempts_used
             )
             if classification.kind == "business_outcome":
                 assert classification.outcome is not None
@@ -415,13 +476,36 @@ def replay_capability(
                     code=classification.outcome.code, description=classification.outcome.description
                 )
             if classification.kind == "recovered":
-                recovery_attempts[step_index] = attempts_used + 1
+                recovery_attempts[final_check_index] = attempts_used + 1
                 continue
             escalated = _escalate_unrecoverable(
                 run_id=run_id,
                 spec=spec,
+                step_index=spec.steps[-1].index,
+                observation=final_observation,
+                expected=spec.success_condition.description,
+                observed=f"success condition not met at {final_observation.url}",
+                error="overall success condition failed",
+                adapter=adapter,
+                lease_store=lease_store,
+                evidence=evidence,
+            )
+            if escalated is not None:
+                return escalated
+            continue  # resumed — the loop re-observes and re-verifies on its own next iteration
+
+        try:
+            outputs = _extract_outputs(spec, final_observation)
+        except StepExecutionError as exc:
+            # An output's declared source failing to resolve is the same category of
+            # unrecoverable condition as a step or the overall success condition failing — it
+            # gets the same treatment (escalate if a console is available, else fail immediately)
+            # rather than a silent third code path (see Determinism & error handling, REPORT.md).
+            escalated = _escalate_unrecoverable(
+                run_id=run_id,
+                spec=spec,
                 step_index=exc.step_index,
-                observation=observation,
+                observation=final_observation,
                 expected=exc.expected,
                 observed=exc.observed,
                 error=str(exc),
@@ -431,74 +515,34 @@ def replay_capability(
             )
             if escalated is not None:
                 return escalated
-            continue  # resumed — re-observing and re-verifying is exactly retrying the step
-        step_index += 1
-
-    final_check_index = len(spec.steps)
-    while True:
-        final_observation = adapter.observe()
-        if evaluate_condition(spec.success_condition.condition, final_observation):
-            break
-        attempts_used = recovery_attempts.get(final_check_index, 0)
-        classification = classify(
-            spec, final_observation, adapter=adapter, recovery_attempts_used=attempts_used
+            # resumed — try extracting outputs again against the freshly re-observed page.
+            post_resume_observation = adapter.observe()
+            try:
+                outputs = _extract_outputs(spec, post_resume_observation)
+            except StepExecutionError as retry_exc:
+                return ReplayHardFailure(
+                    failed_step_index=retry_exc.step_index,
+                    expected=retry_exc.expected,
+                    observed=retry_exc.observed,
+                    error=str(retry_exc),
+                )
+    except SurfaceUnavailableError as exc:
+        # The surface itself is gone — a crashed renderer (found live: OOM-killed mid-run,
+        # `PlaywrightAdapter` detected it via the `crash` event) or a closed page (e.g. a
+        # long-pending intervention outliving the browser). Neither is a business outcome or
+        # a recoverable condition to `classify()` against — there's nothing left to observe —
+        # and re-raising here would violate this function's own contract that a runtime
+        # condition is never left an unclassified exception (R3.6, R3.7, R3.8; mirrors how
+        # `discovery/loop.py` treats the identical condition as a distinct clean stop, not an
+        # escalation, since a dead surface can't be handed off to a human on the same session).
+        if evidence is not None:
+            evidence.log_event("surface_unavailable", detail=str(exc))
+        return ReplayHardFailure(
+            failed_step_index=step_index,
+            expected="surface available",
+            observed=str(exc),
+            error=f"surface unavailable: {exc}",
         )
-        if classification.kind == "business_outcome":
-            assert classification.outcome is not None
-            return ReplayBusinessOutcome(
-                code=classification.outcome.code, description=classification.outcome.description
-            )
-        if classification.kind == "recovered":
-            recovery_attempts[final_check_index] = attempts_used + 1
-            continue
-        escalated = _escalate_unrecoverable(
-            run_id=run_id,
-            spec=spec,
-            step_index=spec.steps[-1].index,
-            observation=final_observation,
-            expected=spec.success_condition.description,
-            observed=f"success condition not met at {final_observation.url}",
-            error="overall success condition failed",
-            adapter=adapter,
-            lease_store=lease_store,
-            evidence=evidence,
-        )
-        if escalated is not None:
-            return escalated
-        continue  # resumed — the loop re-observes and re-verifies on its own next iteration
-
-    try:
-        outputs = _extract_outputs(spec, final_observation)
-    except StepExecutionError as exc:
-        # An output's declared source failing to resolve is the same category of
-        # unrecoverable condition as a step or the overall success condition failing — it
-        # gets the same treatment (escalate if a console is available, else fail immediately)
-        # rather than a silent third code path (see Determinism & error handling, REPORT.md).
-        escalated = _escalate_unrecoverable(
-            run_id=run_id,
-            spec=spec,
-            step_index=exc.step_index,
-            observation=final_observation,
-            expected=exc.expected,
-            observed=exc.observed,
-            error=str(exc),
-            adapter=adapter,
-            lease_store=lease_store,
-            evidence=evidence,
-        )
-        if escalated is not None:
-            return escalated
-        # resumed — try extracting outputs again against the freshly re-observed page.
-        post_resume_observation = adapter.observe()
-        try:
-            outputs = _extract_outputs(spec, post_resume_observation)
-        except StepExecutionError as retry_exc:
-            return ReplayHardFailure(
-                failed_step_index=retry_exc.step_index,
-                expected=retry_exc.expected,
-                observed=retry_exc.observed,
-                error=str(retry_exc),
-            )
 
     return ReplaySuccess(outputs=outputs, drift_warnings=drift_warnings)
 

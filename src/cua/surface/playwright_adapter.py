@@ -27,6 +27,7 @@ from cua.surface.protocol import (
     ObservedElement,
     ReadAction,
     SelectAction,
+    SurfaceUnavailableError,
     TargetDescriptor,
     TargetSignal,
     TypeAction,
@@ -79,12 +80,43 @@ class PlaywrightAdapter:
         # escalation machinery is in play for this adapter instance — every action is
         # implicitly agent-held, matching every call site before User Story 4 existed.
         self._lease_store = lease_store
+        # A crashed renderer (e.g. OOM-killed by the OS) leaves `Page.is_closed()` False —
+        # the page object is still there, it just can't render anything — so `is_closed()`
+        # alone can't detect it. Found live (manual final-validation pass): a replay's
+        # `observe()` immediately after a successful navigate returned `url="about:blank"`,
+        # zero elements, no exception anywhere — `_extract_elements()`'s per-role
+        # `except Exception: continue` was silently swallowing the "ongoing and subsequent
+        # operations will throw" error Playwright's own docs promise on a crashed page,
+        # producing a garbage empty `Observation` instead of a detected surface failure.
+        # Listening for the `crash` event, which Playwright fires exactly on this condition,
+        # is the one way to actually see it happen.
+        self._crashed = False
+        page.on("crash", self._on_crash)
+
+    def _on_crash(self, _page: Page) -> None:
+        self._crashed = True
 
     # -- perception ---------------------------------------------------------------
 
     def observe(self) -> Observation:
         """Build an Observation from the accessibility tree of every frame on the page,
-        plus a screenshot as supporting context (FR-004: never the primary signal)."""
+        plus a screenshot as supporting context (FR-004: never the primary signal). Raises
+        `SurfaceUnavailableError` if the page itself has been closed — found live after a
+        `dead_end` intervention sat unresolved long enough for the headed browser to become
+        unreachable; letting Playwright's own `TargetClosedError` propagate here used to
+        crash the whole process instead of giving the caller something typed to react to —
+        or if the page's renderer has crashed (see `__init__`'s `_crashed` flag)."""
+        if self._page.is_closed():
+            raise SurfaceUnavailableError(
+                f"Page for run {self._run_id!r} is closed — the browser is no longer "
+                "reachable (e.g. closed while a human-escalation wait was pending)."
+            )
+        if self._crashed:
+            raise SurfaceUnavailableError(
+                f"Page for run {self._run_id!r} has crashed — its renderer is gone (e.g. "
+                "OOM-killed by the OS); the page object itself is still open but nothing "
+                "on it can be observed or acted on."
+            )
         step_index = self._step_index
         self._step_index += 1
 

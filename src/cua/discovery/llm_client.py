@@ -20,7 +20,7 @@ from google import genai
 from google.genai import types
 from pydantic import BaseModel, ConfigDict
 
-from cua.discovery.target_resolution import current_value, resolve_target
+from cua.discovery.target_resolution import current_value, resolve_target, serialize_inventory
 from cua.surface.protocol import (
     Action,
     ClickAction,
@@ -87,6 +87,20 @@ class FinishDecision(BaseModel):
 
 
 DiscoveryTurn = ActionDecision | FinishDecision
+
+
+class LLMUnavailableError(Exception):
+    """Raised by a `DiscoveryLLM.decide()` implementation when the provider itself is
+    unreachable — every retry exhausted, not an ordinary decision-parsing bug in our own
+    code. Analogous to `SurfaceUnavailableError` (`surface/protocol.py`) for the LLM side of
+    the seam. Found live: `GroqLLMClient` exhausting its retries against a rate-limited
+    account used to let a raw `groq.RateLimitError` propagate uncaught, crashing the whole
+    process instead of a clean, typed stop (see research.md "LLM provider fallback"). Never
+    raised by `LLMClient` (Gemini) — `FallbackLLMClient` needs the *raw*
+    `google.genai.errors.ServerError`/`ClientError` from the primary to decide whether to
+    fall back at all; translating them here first would break that detection. This means a
+    bare Gemini-only run (no `GROQ_API_KEY` configured) exhausting Gemini's own retries is a
+    known, separate, not-yet-covered gap — see `/REPORT.md` Cuts."""
 
 
 class DiscoveryLLM(Protocol):
@@ -208,20 +222,6 @@ def _function_declarations() -> list[types.FunctionDeclaration]:
     ]
 
 
-def _serialize_inventory(elements: list[ObservedElement]) -> list[dict[str, object]]:
-    return [
-        {
-            "ref": f"e{i}",
-            "role": element.role,
-            "accessible_name": element.accessible_name,
-            "text": element.attributes.get("text", "")[:120],
-            "value": element.attributes.get("value", ""),
-            "frame_path": element.frame_path,
-        }
-        for i, element in enumerate(elements)
-    ]
-
-
 class LLMClient:
     """Wraps the `google-genai` SDK behind one narrow interface (research.md: LLM layer
     decision) — swappable at this single point."""
@@ -244,7 +244,7 @@ class LLMClient:
         screenshot_bytes: bytes,
         history_summary: str,
     ) -> DiscoveryTurn:
-        inventory = json.dumps(_serialize_inventory(elements), indent=2)
+        inventory = json.dumps(serialize_inventory(elements), indent=2)
         prompt_text = (
             f"Goal: {goal}\n\n"
             f"History so far:\n{history_summary or '(nothing yet — this is the first step)'}\n\n"
@@ -354,6 +354,7 @@ __all__ = [
     "DiscoveryLLM",
     "DiscoveryTurn",
     "LLMClient",
+    "LLMUnavailableError",
     "DEFAULT_MODEL",
     "CHEAP_MODEL",
 ]

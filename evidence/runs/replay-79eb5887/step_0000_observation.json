@@ -1,0 +1,150 @@
+{
+  "run_id": "replay-79eb5887",
+  "step_index": 1,
+  "url": "http://localhost:8000/",
+  "elements": [
+    {
+      "frame_path": [
+        "topFrame"
+      ],
+      "role": "table",
+      "accessible_name": "MEADOWBROOK CREDIT UNION \u2014 Member Servicing Console\tOperator: teller01",
+      "bounds": {
+        "x": 0.0,
+        "y": 0.0,
+        "width": 1280.0,
+        "height": 29.0
+      },
+      "attributes": {
+        "id": "",
+        "name": "",
+        "text": "MEADOWBROOK CREDIT UNION \u2014 Member Servicing Console\tOperator: teller01",
+        "tag": "table",
+        "value": ""
+      }
+    },
+    {
+      "frame_path": [
+        "topFrame"
+      ],
+      "role": "row",
+      "accessible_name": "MEADOWBROOK CREDIT UNION \u2014 Member Servicing Console\tOperator: teller01",
+      "bounds": {
+        "x": 0.0,
+        "y": 0.0,
+        "width": 1280.0,
+        "height": 29.0
+      },
+      "attributes": {
+        "id": "",
+        "name": "",
+        "text": "MEADOWBROOK CREDIT UNION \u2014 Member Servicing Console\tOperator: teller01",
+        "tag": "tr",
+        "value": ""
+      }
+    },
+    {
+      "frame_path": [
+        "topFrame"
+      ],
+      "role": "cell",
+      "accessible_name": "MEADOWBROOK CREDIT UNION \u2014 Member Servicing Console",
+      "bounds": {
+        "x": 0.0,
+        "y": 0.0,
+        "width": 1064.1171875,
+        "height": 29.0
+      },
+      "attributes": {
+        "id": "",
+        "name": "",
+        "text": "MEADOWBROOK CREDIT UNION \u2014 Member Servicing Console",
+        "tag": "td",
+        "value": ""
+      }
+    },
+    {
+      "frame_path": [
+        "topFrame"
+      ],
+      "role": "cell",
+      "accessible_name": "Operator: teller01",
+      "bounds": {
+        "x": 1064.1171875,
+        "y": 0.0,
+        "width": 215.8828125,
+        "height": 29.0
+      },
+      "attributes": {
+        "id": "",
+        "name": "",
+        "text": "Operator: teller01",
+        "tag": "td",
+        "value": ""
+      }
+    },
+    {
+      "frame_path": [
+        "contentFrame"
+      ],
+      "role": "table",
+      "accessible_name": "Access Denied\nYour operator account is not authorized to view this record. Contact your supervisor.",
+      "bounds": {
+        "x": 8.0,
+        "y": 79.0,
+        "width": 561.3828125,
+        "height": 57.0
+      },
+      "attributes": {
+        "id": "",
+        "name": "",
+        "text": "Access Denied\nYour operator account is not authorized to view this record. Contact your supervisor.",
+        "tag": "table",
+        "value": ""
+      }
+    },
+    {
+      "frame_path": [
+        "contentFrame"
+      ],
+      "role": "row",
+      "accessible_name": "Access Denied\nYour operator account is not authorized to view this record. Contact your supervisor.",
+      "bounds": {
+        "x": 11.0,
+        "y": 82.0,
+        "width": 555.3828125,
+        "height": 51.0
+      },
+      "attributes": {
+        "id": "",
+        "name": "",
+        "text": "Access Denied\nYour operator account is not authorized to view this record. Contact your supervisor.",
+        "tag": "tr",
+        "value": ""
+      }
+    },
+    {
+      "frame_path": [
+        "contentFrame"
+      ],
+      "role": "cell",
+      "accessible_name": "Access Denied\nYour operator account is not authorized to view this record. Contact your supervisor.",
+      "bounds": {
+        "x": 11.0,
+        "y": 82.0,
+        "width": 555.3828125,
+        "height": 51.0
+      },
+      "attributes": {
+        "id": "",
+        "name": "",
+        "text": "Access Denied\nYour operator account is not authorized to view this record. Contact your supervisor.",
+        "tag": "td",
+        "value": ""
+      }
+    }
+  ],
+  "screenshot_ref": "evidence/runs/replay-79eb5887/step_0001.png",
+  "state_hash": "5e2e073c9240c901d115dd84bebc2a0c0938acf430d9f6d919810d23d46b0c0a",
+  "captured_at": "2026-08-26T20:27:33.774910Z"
+}

@@ -1,0 +1,1 @@
+{"session_id":"discover-b38e2979","holder":"agent","acquired_at":"2026-08-26T20:23:58.847894Z","human_note":"Groq model stalled reading a field instead of acting; resuming to let it continue","pre_handoff_observation_ref":"evidence/runs/discover-b38e2979/step_0004_observation.json","post_handoff_observation_ref":"evidence/runs/discover-b38e2979/post_handoff_observation.json"}

@@ -1,0 +1,24 @@
+applies_to_name: lookup-member-balance
+institution_id: variant_b
+# No target_overrides needed: variant_b's relabeled "Find Member" button and the memberId
+# textbox both resolve fine via the existing drift-tolerant target signals (the hidden
+# duplicate memberId field on variant_b's search page has no accessibility role/bounding
+# box, so it never enters the observed-elements list and never causes ambiguity) — confirmed
+# live, see /REPORT.md Heterogeneity & multi-tenant.
+#
+# checkpoint_overrides / success_condition_override ARE needed: variant_b's member-detail
+# template renders "Member Name:" / "Member Number:" as two separate cells instead of
+# variant_a's single "Member: <name> (ID <id>)" cell (same underlying data, different
+# per-institution template, FR-046) — literal values below captured live from
+# evidence/runs/replay-1ad7cfaa/step_0002_observation.json.
+checkpoint_overrides:
+  "2":
+    kind: text_present
+    target_label: null
+    signals_ref: null
+    value: "Member Name:\tJordan Rivera\nMember Number:\t12345"
+success_condition_override:
+  kind: text_present
+  target_label: null
+  signals_ref: null
+  value: "Member Name:\tJordan Rivera\nMember Number:\t12345"

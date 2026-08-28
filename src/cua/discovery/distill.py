@@ -18,7 +18,14 @@ from cua.artifact.models import (
 from cua.artifact.store import ArtifactStore
 from cua.discovery.loop import DiscoveryDecision, DiscoveryRun
 from cua.evidence.redact import register_secret_value
-from cua.surface.protocol import Action, KeyPressAction, NavigateAction, SelectAction, TypeAction
+from cua.surface.protocol import (
+    Action,
+    KeyPressAction,
+    NavigateAction,
+    Observation,
+    SelectAction,
+    TypeAction,
+)
 
 ARTIFACT_SCHEMA_VERSION = "1.0"
 
@@ -84,10 +91,13 @@ def distill(
         _step_from_decision(decision, bindings, index=position)
         for position, decision in enumerate(run.decisions, start=1)
     ]
-    final_observation = run.decisions[-1].post_observation
+    final_decision = run.decisions[-1]
+    final_observation = final_decision.post_observation
     success_condition = Checkpoint(
         description=run.finish_summary or "Goal achieved",
-        condition=CheckpointCondition(kind="url_matches", value=final_observation.url),
+        condition=_checkpoint_condition_for(
+            final_decision.chosen_action, final_decision.observation, final_observation
+        ),
     )
 
     version = store.next_version(name)
@@ -158,25 +168,60 @@ def _step_from_decision(
     `index` is this step's position in the distilled artifact — the entry step (index 0,
     above) shifts every recorded decision's own `step_index` by one.
 
-    Simplification, recorded per Constitution Principle X: the structural condition uses
-    the post-action URL as its signal (`url_matches`). This is precise and correct for the
-    navigation-driven, page-to-page flows this system targets (spec FR-043's search →
-    detail → form → confirmation flow); richer per-element checkpoint inference (e.g. "this
-    specific field now shows X" for same-page state changes) is a natural extension, not
-    built now — see `/REPORT.md` Cuts, which also documents its most concrete consequence: on
-    a `<frameset>`-based app the top-level URL never changes at all, so every `url_matches`
-    checkpoint it produces is trivially true — target resolution, authorization, and output
-    extraction remain fully real regardless (see Determinism & error handling).
+    The structural condition is chosen per action kind (see `_checkpoint_condition_for`)
+    rather than always `url_matches(post_action_url)`: on a `<frameset>`-based app the
+    top-level URL never changes at all, so a `url_matches` checkpoint built that way is
+    trivially always true and never actually verifies anything (previously a documented Cut
+    — see `/REPORT.md` "Determinism & error handling" and git history for the concrete
+    consequence this had: a `validation_error`-faulted replay reported `success` even though
+    the confirmation screen never rendered). Target resolution, authorization, and output
+    extraction were already fully real regardless of this checkpoint weakness.
     """
     return StepSpec(
         index=index,
         action_template=_parameterize_action(decision.chosen_action, bindings),
         checkpoint=Checkpoint(
             description=decision.expected_postcondition or decision.reasoning,
-            condition=CheckpointCondition(kind="url_matches", value=decision.post_observation.url),
+            condition=_checkpoint_condition_for(
+                decision.chosen_action, decision.observation, decision.post_observation
+            ),
         ),
         human_confirmed_when_recorded=decision.human_confirmed,
     )
+
+
+def _checkpoint_condition_for(
+    action: Action, before: Observation, after: Observation
+) -> CheckpointCondition:
+    """The real per-action-kind checkpoint signal: `field_value_equals` for `type`/`select`
+    (the target's own new value is the ground truth), `url_matches` for `navigate` (the
+    top-level URL genuinely changes), and otherwise the most distinctive text that appeared
+    on screen only after the action — a real content-based signal that catches a validation
+    error or an access-denied page failing to advance, unlike a URL that a frameset app never
+    changes. Falls back to `url_matches` only if no new text is found at all."""
+    if isinstance(action, (TypeAction, SelectAction)):
+        return CheckpointCondition(kind="field_value_equals", value=action.value)
+    if isinstance(action, NavigateAction):
+        return CheckpointCondition(kind="url_matches", value=after.url)
+    new_text = _distinctive_new_text(before, after)
+    if new_text is not None:
+        return CheckpointCondition(kind="text_present", value=new_text)
+    return CheckpointCondition(kind="url_matches", value=after.url)
+
+
+def _distinctive_new_text(before: Observation, after: Observation) -> str | None:
+    """The longest element text present after the action but absent before it — a page- and
+    content-specific fingerprint (e.g. "Sub-Account Confirmed", an inline validation error)
+    rather than an address-bar URL that a `<frameset>` app never updates. `None` if the
+    action produced no new element text at all (e.g. a `read`)."""
+    before_texts = {element.attributes.get("text", "") for element in before.elements}
+    before_texts.discard("")
+    candidates = [
+        text
+        for element in after.elements
+        if (text := element.attributes.get("text", "")) and text not in before_texts
+    ]
+    return max(candidates, key=len) if candidates else None
 
 
 def _parameterize_action(action: Action, bindings: dict[str, str]) -> Action:

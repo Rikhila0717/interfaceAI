@@ -1,0 +1,1 @@
+{"session_id":"discover-1c9f8e83","holder":"agent","acquired_at":"2026-08-26T20:28:56.531295Z","human_note":"Groq model stalled after reading the balance without declaring finish; resuming","pre_handoff_observation_ref":"evidence/runs/discover-1c9f8e83/step_0003_observation.json","post_handoff_observation_ref":"evidence/runs/discover-1c9f8e83/post_handoff_observation.json"}

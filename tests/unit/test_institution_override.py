@@ -1,6 +1,9 @@
-"""Per-institution override merging (spec FR-018, User Story 5): patches only target signals
-and outcome detections, never step order/parameters/outputs/success condition. No network, no
-model access, no real browser."""
+"""Per-institution override merging (spec FR-018, User Story 5): patches target signals,
+outcome detections, and — a deliberate extension beyond FR-018's literal text, see
+`artifact/override.py`'s module docstring and `/REPORT.md` Heterogeneity & multi-tenant —
+per-step checkpoints and the overall success condition. Step order, parameters, and outputs
+are never patched; checkpoints/success condition are left untouched unless the override
+explicitly names them. No network, no model access, no real browser."""
 
 from __future__ import annotations
 
@@ -107,7 +110,7 @@ def test_outcome_override_replaces_only_the_named_outcomes_detection() -> None:
     assert patched.known_outcomes[0].detection.value == "Member record not located"
 
 
-def test_override_never_changes_step_order_parameters_outputs_or_success_condition() -> None:
+def test_override_never_changes_step_order_parameters_or_outputs() -> None:
     spec = _spec()
     override = InstitutionOverride(
         applies_to_name="search-member",
@@ -125,7 +128,99 @@ def test_override_never_changes_step_order_parameters_outputs_or_success_conditi
     assert [s.index for s in patched.steps] == [s.index for s in spec.steps]
     assert patched.input_parameters == spec.input_parameters
     assert patched.outputs == spec.outputs
+
+
+def test_checkpoint_and_success_condition_are_untouched_unless_explicitly_overridden() -> None:
+    spec = _spec()
+    override = InstitutionOverride(
+        applies_to_name="search-member",
+        institution_id="variant_b",
+        target_overrides={
+            "1": [
+                TargetSignal(kind="accessible_name", value="Find Member", robustness_rank=0),
+                TargetSignal(kind="dom_id", value="y", robustness_rank=1),
+            ]
+        },
+    )
+
+    patched = apply_override(spec, override)
+
+    assert patched.steps[0].checkpoint == spec.steps[0].checkpoint
+    assert patched.steps[1].checkpoint == spec.steps[1].checkpoint
     assert patched.success_condition == spec.success_condition
+
+
+def test_checkpoint_override_replaces_only_the_named_steps_checkpoint_condition() -> None:
+    spec = _spec()
+    override = InstitutionOverride(
+        applies_to_name="search-member",
+        institution_id="variant_b",
+        checkpoint_overrides={
+            "1": CheckpointCondition(kind="text_present", value="Member record located")
+        },
+    )
+
+    patched = apply_override(spec, override)
+
+    assert patched.steps[1].checkpoint.condition.value == "Member record located"
+    # The checkpoint's human-readable description is untouched — only the condition changes.
+    assert patched.steps[1].checkpoint.description == spec.steps[1].checkpoint.description
+    # Step 0 (not named in the override) is untouched.
+    assert patched.steps[0] == spec.steps[0]
+
+
+def test_success_condition_override_replaces_the_overall_success_condition() -> None:
+    spec = _spec()
+    override = InstitutionOverride(
+        applies_to_name="search-member",
+        institution_id="variant_b",
+        success_condition_override=CheckpointCondition(
+            kind="text_present", value="Member record located"
+        ),
+    )
+
+    patched = apply_override(spec, override)
+
+    assert patched.success_condition.condition.value == "Member record located"
+    assert patched.success_condition.description == spec.success_condition.description
+    # Steps themselves are untouched.
+    assert patched.steps == spec.steps
+
+
+def test_target_and_checkpoint_overrides_compose_on_the_same_step() -> None:
+    spec = _spec()
+    override = InstitutionOverride(
+        applies_to_name="search-member",
+        institution_id="variant_b",
+        target_overrides={
+            "1": [
+                TargetSignal(kind="accessible_name", value="Find Member", robustness_rank=0),
+                TargetSignal(kind="dom_id", value="y", robustness_rank=1),
+            ]
+        },
+        checkpoint_overrides={
+            "1": CheckpointCondition(kind="text_present", value="Member record located")
+        },
+    )
+
+    patched = apply_override(spec, override)
+
+    patched_click = patched.steps[1].action_template
+    assert isinstance(patched_click, ClickAction)
+    assert patched_click.target.signals[0].value == "Find Member"
+    assert patched.steps[1].checkpoint.condition.value == "Member record located"
+
+
+def test_checkpoint_override_naming_an_unknown_step_index_is_rejected() -> None:
+    spec = _spec()
+    override = InstitutionOverride(
+        applies_to_name="search-member",
+        institution_id="variant_b",
+        checkpoint_overrides={"99": CheckpointCondition(kind="text_present", value="x")},
+    )
+
+    with pytest.raises(OverrideError):
+        apply_override(spec, override)
 
 
 def test_override_for_a_different_capability_name_is_rejected() -> None:

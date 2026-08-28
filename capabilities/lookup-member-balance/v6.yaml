@@ -1,0 +1,103 @@
+name: lookup-member-balance
+version: 6
+schema_version: '1.0'
+content_hash: sha256:a731a5cd133eadd12c0e075f36168cdd9bfe3a7b7a8a12941f86ff1d834a1f49
+review_state: approved
+source_application: mock-legacy-cu-console
+source_application_version: variant_a@1.0
+goal_description: look up member 12345 and read their current savings balance
+steps:
+- index: 0
+  action_template:
+    kind: navigate
+    url: http://localhost:8000/
+  checkpoint:
+    description: Reached the entry point (http://localhost:8000/).
+    condition:
+      kind: url_matches
+      target_label: null
+      signals_ref: null
+      value: http://localhost:8000/
+  human_confirmed_when_recorded: false
+- index: 1
+  action_template:
+    kind: type
+    target:
+      label: textbox element (e5)
+      signals:
+      - kind: css_fallback
+        value: '[name=''memberId'']'
+        robustness_rank: 2
+      - kind: role_and_text
+        value: 'textbox:'
+        robustness_rank: 4
+      - kind: role_and_text
+        value: 'input:'
+        robustness_rank: 5
+      frame_path:
+      - contentFrame
+    value: '12345'
+  checkpoint:
+    description: The Member ID input field contains the value 12345.
+    condition:
+      kind: field_value_equals
+      target_label: null
+      signals_ref: null
+      value: '12345'
+  human_confirmed_when_recorded: false
+- index: 2
+  action_template:
+    kind: click
+    target:
+      label: Search
+      signals:
+      - kind: accessible_name
+        value: Search
+        robustness_rank: 1
+      - kind: role_and_text
+        value: 'button:'
+        robustness_rank: 4
+      - kind: role_and_text
+        value: 'input:'
+        robustness_rank: 5
+      frame_path:
+      - contentFrame
+  checkpoint:
+    description: The member detail and account balance information is displayed on
+      screen.
+    condition:
+      kind: text_present
+      target_label: null
+      signals_ref: null
+      value: "Member:\tJordan Rivera (ID 12345)"
+  human_confirmed_when_recorded: false
+input_parameters: []
+outputs:
+- name: savings_balance
+  type: string
+  description: 'Captured by discovery run (observed at discovery time: ''4,231.09'')'
+  source:
+    label: 4,231.09
+    signals:
+    - kind: accessible_name
+      value: 4,231.09
+      robustness_rank: 1
+    - kind: role_and_text
+      value: cell:4,231.09
+      robustness_rank: 3
+    frame_path:
+    - contentFrame
+    - balancesFrame
+success_condition:
+  description: Member 12345 is displayed with a Savings account balance of 4,231.09
+    shown in element e25.
+  condition:
+    kind: text_present
+    target_label: null
+    signals_ref: null
+    value: "Member:\tJordan Rivera (ID 12345)"
+known_outcomes: []
+recovery_policies: []
+created_at: '2026-08-27T18:17:44.936154Z'
+approved_at: '2026-08-27T18:18:06.394116Z'
+approved_by: reviewed, looks correct

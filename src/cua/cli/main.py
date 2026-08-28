@@ -74,14 +74,27 @@ def _store() -> FilesystemArtifactStore:
 
 def _confirm_risky_action_interactively(action: Action, risk_class: RiskClass) -> bool:
     """The real human-confirmation gate for a risky/irreversible action during discovery
-    (spec FR-029) — a blocking terminal prompt naming the action, not a silent auto-approve."""
+    (spec FR-029) — a blocking terminal prompt naming the action, not a silent auto-approve.
+
+    `typer.confirm()` raises `click.exceptions.Abort` (not just returning `False`) if it
+    hits EOF trying to read a response — e.g. stdin isn't a TTY. Left uncaught, that
+    exception unwinds straight out of `discover()`, skipping `evidence.write_result()`
+    entirely: the run's evidence directory is left with no `result.json` and no
+    `risky_action_confirmation`/`discovery_finished` log events, even though
+    `discovery/loop.py` already has a clean `policy_refused` stop for exactly this case
+    (found live: a backgrounded/non-interactive `discover` invocation crashed here instead of
+    recording that clean stop). Treating "could not obtain a confirmation" as "not confirmed"
+    matches the prompt's own `default=False` and lets that existing graceful path run."""
     label = getattr(getattr(action, "target", None), "label", None) or action.kind
-    return bool(
-        typer.confirm(
-            f"Risky/irreversible action ({risk_class}): {action.kind} on {label!r}. Proceed?",
-            default=False,
+    try:
+        return bool(
+            typer.confirm(
+                f"Risky/irreversible action ({risk_class}): {action.kind} on {label!r}. Proceed?",
+                default=False,
+            )
         )
-    )
+    except (typer.Abort, EOFError):
+        return False
 
 
 @app.command()

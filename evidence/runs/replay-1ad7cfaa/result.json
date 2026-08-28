@@ -1,0 +1,7 @@
+{
+  "status": "hard_failure",
+  "failed_step_index": 2,
+  "expected": "The member details and account balances for member 12345 are displayed.",
+  "observed": "checkpoint not met at http://localhost:8000/",
+  "error": "operator marked failed: confirms manual-tests.md's pre-existing gap note: no variant_b override exists, and variant_b's member-detail template differs from variant_a's (Member Name:/Member Number: vs Member:...(ID)), so the checkpoint correctly does not match without an override. Not a fix-worthy bug here; failing cleanly."
+}

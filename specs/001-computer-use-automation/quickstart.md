@@ -11,7 +11,7 @@ and `contracts/` for the shapes referenced below. Commands assume the CLI contra
   required only for `cua discover`; every other command runs with no network and no model
   access (Constitution II).
 - `GROQ_API_KEY` (optional): enables an automatic fallback to Groq
-  (`meta-llama/llama-4-scout-17b-16e-instruct`) if Gemini becomes unavailable mid-run —
+  (`openai/gpt-oss-120b`) if Gemini becomes unavailable mid-run —
   operational resilience, maps to no requirement ID, see research.md "LLM provider fallback".
   Every step below works identically with or without it set.
 - `uv sync` then `uv run playwright install chromium` (one-time browser download).
@@ -111,10 +111,11 @@ otherwise, exactly as `evidence/runs/replay-e9c02bee/` shows.
 
 ## 7. Cross-institution reuse via override (spec SC-007, User Story 5)
 
-`InstitutionOverride.target_overrides` patches only `TargetSignal` lists (not a step's
-literal `NavigateAction.url`), so this only works when both institutions serve the same
-routes on the same host:port — the realistic case for two branded configurations of the same
-vendor product. Stop the `variant_a` server from step 1 first, then:
+`InstitutionOverride` patches `TargetSignal` lists, business-outcome detections, per-step
+checkpoint conditions, and the overall success condition (never a step's literal
+`NavigateAction.url`), so this only works when both institutions serve the same routes on the
+same host:port — the realistic case for two branded configurations of the same vendor
+product. Stop the `variant_a` server from step 1 first, then:
 
 ```bash
 uv run cua serve-mock --institution variant_b --port 8000 &
@@ -122,8 +123,13 @@ uv run cua replay lookup-member-balance --institution variant_b --param member_i
 ```
 
 Expected: succeeds against the differently-branded `variant_b` console using
-`capabilities/lookup-member-balance/overrides/variant_b.yaml`, with zero changes to
-`v1.yaml` itself.
+`capabilities/lookup-member-balance/overrides/variant_b.yaml` (confirmed live: exit 0,
+`savings_balance: 4,231.09`, one `DriftWarning` on the relabeled "Find Member" button), with
+zero changes to the base capability artifact itself — `variant_b` renders the member-detail
+page as two separate cells (`Member Name:` / `Member Number:`) instead of `variant_a`'s single
+`Member: <name> (ID <id>)` cell (FR-046), which is exactly what the override's
+`checkpoint_overrides`/`success_condition_override` patch (see `data-model.md`,
+`/REPORT.md` Heterogeneity & multi-tenant).
 
 ## 8. Inspect evidence
 

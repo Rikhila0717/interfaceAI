@@ -1,0 +1,150 @@
+{
+  "run_id": "replay-7aa72bc3",
+  "step_index": 9,
+  "url": "http://localhost:8000/",
+  "elements": [
+    {
+      "frame_path": [
+        "topFrame"
+      ],
+      "role": "table",
+      "accessible_name": "MEADOWBROOK CREDIT UNION \u2014 Member Servicing Console\tOperator: teller01",
+      "bounds": {
+        "x": 0.0,
+        "y": 0.0,
+        "width": 1280.0,
+        "height": 29.0
+      },
+      "attributes": {
+        "id": "",
+        "name": "",
+        "text": "MEADOWBROOK CREDIT UNION \u2014 Member Servicing Console\tOperator: teller01",
+        "tag": "table",
+        "value": ""
+      }
+    },
+    {
+      "frame_path": [
+        "topFrame"
+      ],
+      "role": "row",
+      "accessible_name": "MEADOWBROOK CREDIT UNION \u2014 Member Servicing Console\tOperator: teller01",
+      "bounds": {
+        "x": 0.0,
+        "y": 0.0,
+        "width": 1280.0,
+        "height": 29.0
+      },
+      "attributes": {
+        "id": "",
+        "name": "",
+        "text": "MEADOWBROOK CREDIT UNION \u2014 Member Servicing Console\tOperator: teller01",
+        "tag": "tr",
+        "value": ""
+      }
+    },
+    {
+      "frame_path": [
+        "topFrame"
+      ],
+      "role": "cell",
+      "accessible_name": "MEADOWBROOK CREDIT UNION \u2014 Member Servicing Console",
+      "bounds": {
+        "x": 0.0,
+        "y": 0.0,
+        "width": 1064.1171875,
+        "height": 29.0
+      },
+      "attributes": {
+        "id": "",
+        "name": "",
+        "text": "MEADOWBROOK CREDIT UNION \u2014 Member Servicing Console",
+        "tag": "td",
+        "value": ""
+      }
+    },
+    {
+      "frame_path": [
+        "topFrame"
+      ],
+      "role": "cell",
+      "accessible_name": "Operator: teller01",
+      "bounds": {
+        "x": 1064.1171875,
+        "y": 0.0,
+        "width": 215.8828125,
+        "height": 29.0
+      },
+      "attributes": {
+        "id": "",
+        "name": "",
+        "text": "Operator: teller01",
+        "tag": "td",
+        "value": ""
+      }
+    },
+    {
+      "frame_path": [
+        "contentFrame"
+      ],
+      "role": "table",
+      "accessible_name": "No member found for ID \"12345\". Please check the member ID and try again.",
+      "bounds": {
+        "x": 8.0,
+        "y": 79.0,
+        "width": 527.3125,
+        "height": 38.5
+      },
+      "attributes": {
+        "id": "",
+        "name": "",
+        "text": "No member found for ID \"12345\". Please check the member ID and try again.",
+        "tag": "table",
+        "value": ""
+      }
+    },
+    {
+      "frame_path": [
+        "contentFrame"
+      ],
+      "role": "row",
+      "accessible_name": "No member found for ID \"12345\". Please check the member ID and try again.",
+      "bounds": {
+        "x": 11.0,
+        "y": 82.0,
+        "width": 521.3125,
+        "height": 32.5
+      },
+      "attributes": {
+        "id": "",
+        "name": "",
+        "text": "No member found for ID \"12345\". Please check the member ID and try again.",
+        "tag": "tr",
+        "value": ""
+      }
+    },
+    {
+      "frame_path": [
+        "contentFrame"
+      ],
+      "role": "cell",
+      "accessible_name": "No member found for ID \"12345\". Please check the member ID and try again.",
+      "bounds": {
+        "x": 11.0,
+        "y": 82.0,
+        "width": 521.3125,
+        "height": 32.5
+      },
+      "attributes": {
+        "id": "",
+        "name": "",
+        "text": "No member found for ID \"12345\". Please check the member ID and try again.",
+        "tag": "td",
+        "value": ""
+      }
+    }
+  ],
+  "screenshot_ref": "evidence/runs/replay-7aa72bc3/step_0009.png",
+  "state_hash": "c42f54c718936196d9a67efd2f12744b8222f6c0969961bf98e1c270c04a51c4",
+  "captured_at": "2026-08-26T20:18:28.687765Z"
+}

@@ -1,0 +1,7 @@
+{
+  "status": "hard_failure",
+  "failed_step_index": 2,
+  "expected": "The member details and account balances for member 12345 are displayed.",
+  "observed": "checkpoint not met at http://localhost:8000/",
+  "error": "operator marked failed: no_such_member fault active by design \u2014 nothing to fix, failing the run"
+}

@@ -1,0 +1,7 @@
+{
+  "status": "hard_failure",
+  "failed_step_index": 7,
+  "expected": "A confirmation screen is displayed confirming the new sub-account creation",
+  "observed": "checkpoint not met at http://localhost:8000/",
+  "error": "operator marked failed: validation_error fault active by design \u2014 nothing to fix, failing the run"
+}

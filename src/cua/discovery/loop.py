@@ -16,7 +16,12 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from cua.control.lease import LeaseStore
 from cua.control.models import InterventionRequest
-from cua.discovery.llm_client import DEFAULT_MODEL, DiscoveryLLM, FinishDecision
+from cua.discovery.llm_client import (
+    DEFAULT_MODEL,
+    DiscoveryLLM,
+    FinishDecision,
+    LLMUnavailableError,
+)
 from cua.evidence.writer import EvidenceWriter
 from cua.policy.engine import authorize
 from cua.policy.models import AllowlistConfig, RiskClass
@@ -26,11 +31,19 @@ from cua.surface.protocol import (
     NavigateAction,
     Observation,
     SurfaceAdapter,
+    SurfaceUnavailableError,
     TargetDescriptor,
 )
 
 StopReason = Literal[
-    "goal_reached", "step_budget", "timeout", "dead_end", "policy_refused", "human_aborted"
+    "goal_reached",
+    "step_budget",
+    "timeout",
+    "dead_end",
+    "policy_refused",
+    "human_aborted",
+    "surface_unavailable",
+    "llm_unavailable",
 ]
 """`policy_refused` covers two related-but-distinct root causes (both mean "this action must
 not be performed without further authorization"): the model's chosen action failed
@@ -41,11 +54,27 @@ synchronous CLI confirmation prompt. `dead_end` genuinely raises an `Interventio
 resuming clears the dead-end window and the loop continues; `human_aborted` is that escalation
 ending with the operator choosing to stop cleanly (spec contracts/operator-console.md); a
 human choosing "fail" instead surfaces as the *original* `dead_end` stop reason, since that
-was the true cause — "fail" doesn't invent a new one, it just declines to keep trying."""
+was the true cause — "fail" doesn't invent a new one, it just declines to keep trying.
+`surface_unavailable` means the adapter raised `SurfaceUnavailableError` — the surface itself
+(e.g. a headed browser) is gone, not just a failed action or a stuck-but-live page. Found live
+after a `dead_end` intervention sat unresolved long enough for the browser to become
+unreachable on resume; previously this crashed the whole process with an uncaught Playwright
+exception instead of a clean, typed stop. `llm_unavailable` means `llm_client.decide()` raised
+`LLMUnavailableError` — the LLM provider itself is unreachable after every retry, not an
+ordinary decision-parsing bug. Found live: a Groq fallback exhausting its retries against a
+rate-limited account used to crash the process with an uncaught `groq.RateLimitError`."""
 
 DEFAULT_MAX_STEPS = 40
 DEFAULT_TIMEOUT_SECONDS = 300.0
 DEAD_END_WINDOW = 5
+HISTORY_WINDOW = 15
+# Deliberately generous — every discovery run observed live so far finished in 3-8 decided
+# steps, well under this. It's a safety valve for pathological runs (loops, repeated
+# recovery attempts) that need bounded prompt growth most, not a per-run optimization: a
+# growing `history_summary` string resent in full on every LLM call was found live to
+# contribute to exhausting a Groq free-tier TPM budget mid-run (beyond-assignment-scope,
+# see research.md "LLM provider fallback"). Bounding it also benefits the Gemini path,
+# whose prompt is built the same way.
 
 ConfirmRiskyAction = Callable[[Action, RiskClass], bool]
 
@@ -113,6 +142,19 @@ def _summarize_decision(decision: DiscoveryDecision) -> str:
     return f"Step {decision.step_index}: {decision.chosen_action.kind} — {decision.reasoning}"
 
 
+def _bounded_history_summary(decisions: list[DiscoveryDecision]) -> str:
+    """The last `HISTORY_WINDOW` decisions, not the full run — computed fresh each call
+    rather than accumulated, so prompt size is bounded regardless of how long a run runs.
+    Prefixes an omission marker when truncating, so the model isn't misled into thinking a
+    long run is still on its first few steps."""
+    window = decisions[-HISTORY_WINDOW:]
+    omitted = len(decisions) - len(window)
+    lines = [_summarize_decision(d) for d in window]
+    if omitted > 0:
+        lines.insert(0, f"[{omitted} earlier step(s) omitted]")
+    return "\n".join(lines)
+
+
 def run_discovery(
     *,
     goal: str,
@@ -149,12 +191,28 @@ def run_discovery(
             target_entry_point=target_entry_point,
             stop_reason="policy_refused",
         )
-    adapter.act(initial_action)
+    try:
+        adapter.act(initial_action)
+    except SurfaceUnavailableError as exc:
+        evidence.log_event("surface_unavailable", detail=str(exc), step_index=-1)
+        return DiscoveryRun(
+            run_id=run_id,
+            goal=goal,
+            target_entry_point=target_entry_point,
+            stop_reason="surface_unavailable",
+        )
 
     decisions: list[DiscoveryDecision] = []
     recent_state_hashes: deque[str] = deque(maxlen=dead_end_window)
-    history_summary = ""
     start_time = time.monotonic()
+    paused_seconds = 0.0
+    # Time spent blocked in `wait_for_resolution()` below, excluded from the timeout check.
+    # Found live: a run whose only real work took ~30s timed out the instant a human
+    # resolved a dead-end intervention 4m49s later, because that whole wait counted against
+    # `timeout_seconds` — the budget meant to catch a runaway AGENT, not a human taking their
+    # time to review an escalation that exists specifically to let them deliberate. See
+    # research.md "LLM provider fallback" for the full account (found during Groq-fallback
+    # manual testing, but this is provider-agnostic — affects any long-pending intervention).
     step_index = 0
     stop_reason: StopReason
     finish: FinishDecision | None = None
@@ -163,11 +221,16 @@ def run_discovery(
         if step_index >= max_steps:
             stop_reason = "step_budget"
             break
-        if time.monotonic() - start_time > timeout_seconds:
+        if time.monotonic() - start_time - paused_seconds > timeout_seconds:
             stop_reason = "timeout"
             break
 
-        observation = adapter.observe()
+        try:
+            observation = adapter.observe()
+        except SurfaceUnavailableError as exc:
+            evidence.log_event("surface_unavailable", detail=str(exc), step_index=step_index)
+            stop_reason = "surface_unavailable"
+            break
         evidence.write_observation_snapshot(step_index, observation)
 
         if observation.state_hash in recent_state_hashes:
@@ -196,7 +259,9 @@ def run_discovery(
             lease_store.raise_intervention(request, pre_handoff_observation_ref=observation_ref)
             evidence.log_event("intervention_raised", step_index=step_index, reason="no_progress")
 
+            wait_start = time.monotonic()
             resolution = lease_store.wait_for_resolution(run_id)
+            paused_seconds += time.monotonic() - wait_start
             evidence.log_event(
                 "intervention_resolved",
                 step_index=step_index,
@@ -214,7 +279,14 @@ def run_discovery(
             # just incidental re-entry. The state-hash window is then cleared so the
             # observation the human just fixed isn't immediately re-flagged as the same
             # dead end ("never assuming the state it left").
-            post_handoff_observation = adapter.observe()
+            try:
+                post_handoff_observation = adapter.observe()
+            except SurfaceUnavailableError as exc:
+                evidence.log_event(
+                    "surface_unavailable", detail=str(exc), step_index=step_index
+                )
+                stop_reason = "surface_unavailable"
+                break
             post_ref = lease_store.record_post_handoff_observation(run_id, post_handoff_observation)
             evidence.log_event(
                 "handoff_before_after",
@@ -226,12 +298,17 @@ def run_discovery(
             continue
         recent_state_hashes.append(observation.state_hash)
 
-        turn = llm_client.decide(
-            goal=goal,
-            elements=observation.elements,
-            screenshot_bytes=_read_screenshot(observation.screenshot_ref),
-            history_summary=history_summary,
-        )
+        try:
+            turn = llm_client.decide(
+                goal=goal,
+                elements=observation.elements,
+                screenshot_bytes=_read_screenshot(observation.screenshot_ref),
+                history_summary=_bounded_history_summary(decisions),
+            )
+        except LLMUnavailableError as exc:
+            evidence.log_event("llm_unavailable", detail=str(exc), step_index=step_index)
+            stop_reason = "llm_unavailable"
+            break
 
         if isinstance(turn, FinishDecision):
             evidence.log_event(
@@ -274,7 +351,12 @@ def run_discovery(
                 stop_reason = "policy_refused"
                 break
 
-        result = adapter.act(turn.action)
+        try:
+            result = adapter.act(turn.action)
+        except SurfaceUnavailableError as exc:
+            evidence.log_event("surface_unavailable", detail=str(exc), step_index=step_index)
+            stop_reason = "surface_unavailable"
+            break
 
         decision = DiscoveryDecision(
             step_index=step_index,
@@ -300,7 +382,6 @@ def run_discovery(
             provider=turn.provider,
             model=turn.model,
         )
-        history_summary += "\n" + _summarize_decision(decision)
         step_index += 1
 
     evidence.log_event("discovery_finished", stop_reason=stop_reason, step_count=len(decisions))

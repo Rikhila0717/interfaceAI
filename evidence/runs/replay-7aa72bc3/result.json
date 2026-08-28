@@ -1,0 +1,7 @@
+{
+  "status": "hard_failure",
+  "failed_step_index": 2,
+  "expected": "Search",
+  "observed": "no matching element",
+  "error": "operator marked failed: restarting the server doesn't refresh the already-loaded page in the live browser window; a human operator would need to interact with that window directly (out of scope for this headless CLI test) \u2014 failing cleanly"
+}

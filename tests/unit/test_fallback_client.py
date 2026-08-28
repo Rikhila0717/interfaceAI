@@ -64,7 +64,7 @@ class _AlwaysSucceedsGroq:
         history_summary: str,
     ) -> DiscoveryTurn:
         self.calls += 1
-        return _decision(provider="groq", model="meta-llama/llama-4-scout-17b-16e-instruct")
+        return _decision(provider="groq", model="openai/gpt-oss-120b")
 
 
 class _SucceedsOnceThenRaisesGemini:
@@ -106,7 +106,7 @@ def test_falls_back_to_secondary_after_primary_raises_a_server_error() -> None:
 
     assert isinstance(turn, ActionDecision)
     assert turn.provider == "groq"
-    assert turn.model == "meta-llama/llama-4-scout-17b-16e-instruct"
+    assert turn.model == "openai/gpt-oss-120b"
     assert primary.calls == 1
     assert secondary.calls == 1
 
@@ -179,7 +179,7 @@ def test_finish_decision_carries_provider_and_model_through_fallback() -> None:
                 observed_values={},
                 summary="done",
                 provider="groq",
-                model="meta-llama/llama-4-scout-17b-16e-instruct",
+                model="openai/gpt-oss-120b",
             )
 
     primary = _AlwaysRaisesGemini()

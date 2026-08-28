@@ -1,0 +1,2 @@
+{"run_id": "replay-b47758ec", "step_index": 1, "reason": "unrecoverable_condition", "event": "intervention_raised", "level": "info", "timestamp": "2026-08-27T18:21:47.765406Z"}
+{"run_id": "replay-b47758ec", "step_index": 1, "kind": "failed", "note": "permission_denied fault active by design \u2014 nothing to fix, failing the run", "event": "intervention_resolved", "level": "info", "timestamp": "2026-08-27T18:22:24.900855Z"}

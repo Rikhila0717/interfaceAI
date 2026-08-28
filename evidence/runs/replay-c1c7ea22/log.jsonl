@@ -1,0 +1,2 @@
+{"run_id": "replay-c1c7ea22", "step_index": 2, "reason": "unrecoverable_condition", "event": "intervention_raised", "level": "info", "timestamp": "2026-08-26T20:16:02.698488Z"}
+{"run_id": "replay-c1c7ea22", "step_index": 2, "kind": "failed", "note": "no_such_member fault active by design \u2014 nothing to fix, failing the run", "event": "intervention_resolved", "level": "info", "timestamp": "2026-08-26T20:16:36.813776Z"}

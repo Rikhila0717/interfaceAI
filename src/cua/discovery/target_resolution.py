@@ -68,4 +68,69 @@ def current_value(elements: list[ObservedElement], ref: str) -> str:
     return element.attributes.get("text") or element.attributes.get("value") or ""
 
 
-__all__ = ["resolve_target", "current_value"]
+_TEXT_CAP = 120
+
+_ALWAYS_SHOW_ROLES = frozenset(
+    {"textbox", "searchbox", "checkbox", "radio", "combobox", "button", "link"}
+)
+# Interactive/actionable roles are always shown regardless of current name/text/value.
+# Found live: an EMPTY textbox (no accessible_name, no text, no value — exactly the state
+# every unfilled form field starts in) was being filtered out by an earlier, over-eager
+# version of this function that treated "blank" as "decorative," breaking discovery on any
+# form the model hadn't already typed into. A blank *interactive* control is not the same
+# thing as a blank *structural* one (a "cell" role with no text really is decorative noise);
+# only the latter is safe to skip when blank.
+
+
+def _is_worth_showing(element: ObservedElement) -> bool:
+    """Skip a genuinely blank, non-interactive element — no name, no text, no value, and
+    not a role the model could act on regardless of content (a `cell`/`row`/`heading` with
+    nothing in it really is decorative noise). Interactive roles (`_ALWAYS_SHOW_ROLES`) are
+    never skipped even when blank, since an empty form field is exactly what the model needs
+    to reference in order to fill it in."""
+    if element.role in _ALWAYS_SHOW_ROLES:
+        return True
+    return bool(
+        element.accessible_name
+        or element.attributes.get("text")
+        or element.attributes.get("value")
+    )
+
+
+def serialize_inventory(elements: list[ObservedElement]) -> list[dict[str, object]]:
+    """The element inventory sent to the model's prompt — trimmed for token cost, found live
+    to matter on Groq's constrained free-tier TPM budget (beyond-assignment-scope, see
+    research.md "LLM provider fallback"). Two trims:
+    - Skips genuinely blank, non-interactive elements — no accessible name, text, or value,
+      and not an interactive role (`_is_worth_showing`/`_ALWAYS_SHOW_ROLES`). An empty
+      textbox is NOT skipped — it's exactly what the model needs to reference to fill it in;
+      only structural/decorative roles (a blank `cell`/`row`/`heading`) are dropped when
+      blank. `ref` stays keyed to each element's ORIGINAL index into `elements`, never a
+      compacted re-numbering — this must stay index-aligned with what
+      `resolve_target()`/`current_value()` above use, which is itself the same `elements`
+      list `PlaywrightAdapter.observe()`/`replay/` depend on; only the LLM-facing *view* is
+      filtered, never the underlying `Observation.elements`.
+    - Omits empty/default-valued keys (`accessible_name: null`, `value: ""`,
+      `frame_path: []`) instead of always including them — an omitted key and an empty value
+      carry the same information, so this is pure overhead, not a real trim.
+    """
+    serialized: list[dict[str, object]] = []
+    for i, element in enumerate(elements):
+        if not _is_worth_showing(element):
+            continue
+        entry: dict[str, object] = {"ref": f"e{i}", "role": element.role}
+        if element.accessible_name:
+            entry["accessible_name"] = element.accessible_name
+        text = element.attributes.get("text", "")[:_TEXT_CAP]
+        if text:
+            entry["text"] = text
+        value = element.attributes.get("value", "")
+        if value:
+            entry["value"] = value
+        if element.frame_path:
+            entry["frame_path"] = element.frame_path
+        serialized.append(entry)
+    return serialized
+
+
+__all__ = ["resolve_target", "current_value", "serialize_inventory"]

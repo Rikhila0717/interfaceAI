@@ -1,0 +1,410 @@
+{
+  "run_id": "replay-58bf0b26",
+  "step_index": 15,
+  "url": "http://localhost:8000/",
+  "elements": [
+    {
+      "frame_path": [
+        "topFrame"
+      ],
+      "role": "table",
+      "accessible_name": "MEADOWBROOK CREDIT UNION \u2014 Member Servicing Console\tOperator: teller01",
+      "bounds": {
+        "x": 0.0,
+        "y": 0.0,
+        "width": 1280.0,
+        "height": 29.0
+      },
+      "attributes": {
+        "id": "",
+        "name": "",
+        "text": "MEADOWBROOK CREDIT UNION \u2014 Member Servicing Console\tOperator: teller01",
+        "tag": "table",
+        "value": ""
+      }
+    },
+    {
+      "frame_path": [
+        "topFrame"
+      ],
+      "role": "row",
+      "accessible_name": "MEADOWBROOK CREDIT UNION \u2014 Member Servicing Console\tOperator: teller01",
+      "bounds": {
+        "x": 0.0,
+        "y": 0.0,
+        "width": 1280.0,
+        "height": 29.0
+      },
+      "attributes": {
+        "id": "",
+        "name": "",
+        "text": "MEADOWBROOK CREDIT UNION \u2014 Member Servicing Console\tOperator: teller01",
+        "tag": "tr",
+        "value": ""
+      }
+    },
+    {
+      "frame_path": [
+        "topFrame"
+      ],
+      "role": "cell",
+      "accessible_name": "MEADOWBROOK CREDIT UNION \u2014 Member Servicing Console",
+      "bounds": {
+        "x": 0.0,
+        "y": 0.0,
+        "width": 1064.1171875,
+        "height": 29.0
+      },
+      "attributes": {
+        "id": "",
+        "name": "",
+        "text": "MEADOWBROOK CREDIT UNION \u2014 Member Servicing Console",
+        "tag": "td",
+        "value": ""
+      }
+    },
+    {
+      "frame_path": [
+        "topFrame"
+      ],
+      "role": "cell",
+      "accessible_name": "Operator: teller01",
+      "bounds": {
+        "x": 1064.1171875,
+        "y": 0.0,
+        "width": 215.8828125,
+        "height": 29.0
+      },
+      "attributes": {
+        "id": "",
+        "name": "",
+        "text": "Operator: teller01",
+        "tag": "td",
+        "value": ""
+      }
+    },
+    {
+      "frame_path": [
+        "contentFrame"
+      ],
+      "role": "table",
+      "accessible_name": "Sub-Account Confirmed",
+      "bounds": {
+        "x": 8.0,
+        "y": 79.0,
+        "width": 1264.0,
+        "height": 38.5
+      },
+      "attributes": {
+        "id": "",
+        "name": "",
+        "text": "Sub-Account Confirmed",
+        "tag": "table",
+        "value": ""
+      }
+    },
+    {
+      "frame_path": [
+        "contentFrame"
+      ],
+      "role": "table",
+      "accessible_name": "Member:\tJordan Rivera (ID 12345)\nAccount Type:\tsavings\nInitial Deposit:\t$100\nNickname:\tVacation Fund",
+      "bounds": {
+        "x": 8.0,
+        "y": 117.5,
+        "width": 283.2734375,
+        "height": 116.0
+      },
+      "attributes": {
+        "id": "",
+        "name": "",
+        "text": "Member:\tJordan Rivera (ID 12345)\nAccount Type:\tsavings\nInitial Deposit:\t$100\nNickname:\tVacation Fund",
+        "tag": "table",
+        "value": ""
+      }
+    },
+    {
+      "frame_path": [
+        "contentFrame"
+      ],
+      "role": "row",
+      "accessible_name": "Sub-Account Confirmed",
+      "bounds": {
+        "x": 11.0,
+        "y": 82.0,
+        "width": 1258.0,
+        "height": 32.5
+      },
+      "attributes": {
+        "id": "",
+        "name": "",
+        "text": "Sub-Account Confirmed",
+        "tag": "tr",
+        "value": ""
+      }
+    },
+    {
+      "frame_path": [
+        "contentFrame"
+      ],
+      "role": "row",
+      "accessible_name": "Member:\tJordan Rivera (ID 12345)",
+      "bounds": {
+        "x": 10.0,
+        "y": 119.5,
+        "width": 279.2734375,
+        "height": 26.5
+      },
+      "attributes": {
+        "id": "",
+        "name": "",
+        "text": "Member:\tJordan Rivera (ID 12345)",
+        "tag": "tr",
+        "value": ""
+      }
+    },
+    {
+      "frame_path": [
+        "contentFrame"
+      ],
+      "role": "row",
+      "accessible_name": "Account Type:\tsavings",
+      "bounds": {
+        "x": 10.0,
+        "y": 148.0,
+        "width": 279.2734375,
+        "height": 26.5
+      },
+      "attributes": {
+        "id": "",
+        "name": "",
+        "text": "Account Type:\tsavings",
+        "tag": "tr",
+        "value": ""
+      }
+    },
+    {
+      "frame_path": [
+        "contentFrame"
+      ],
+      "role": "row",
+      "accessible_name": "Initial Deposit:\t$100",
+      "bounds": {
+        "x": 10.0,
+        "y": 176.5,
+        "width": 279.2734375,
+        "height": 26.5
+      },
+      "attributes": {
+        "id": "",
+        "name": "",
+        "text": "Initial Deposit:\t$100",
+        "tag": "tr",
+        "value": ""
+      }
+    },
+    {
+      "frame_path": [
+        "contentFrame"
+      ],
+      "role": "row",
+      "accessible_name": "Nickname:\tVacation Fund",
+      "bounds": {
+        "x": 10.0,
+        "y": 205.0,
+        "width": 279.2734375,
+        "height": 26.5
+      },
+      "attributes": {
+        "id": "",
+        "name": "",
+        "text": "Nickname:\tVacation Fund",
+        "tag": "tr",
+        "value": ""
+      }
+    },
+    {
+      "frame_path": [
+        "contentFrame"
+      ],
+      "role": "cell",
+      "accessible_name": "Sub-Account Confirmed",
+      "bounds": {
+        "x": 11.0,
+        "y": 82.0,
+        "width": 1258.0,
+        "height": 32.5
+      },
+      "attributes": {
+        "id": "",
+        "name": "",
+        "text": "Sub-Account Confirmed",
+        "tag": "td",
+        "value": ""
+      }
+    },
+    {
+      "frame_path": [
+        "contentFrame"
+      ],
+      "role": "cell",
+      "accessible_name": "Member:",
+      "bounds": {
+        "x": 10.0,
+        "y": 119.5,
+        "width": 104.4296875,
+        "height": 26.5
+      },
+      "attributes": {
+        "id": "",
+        "name": "",
+        "text": "Member:",
+        "tag": "td",
+        "value": ""
+      }
+    },
+    {
+      "frame_path": [
+        "contentFrame"
+      ],
+      "role": "cell",
+      "accessible_name": "Jordan Rivera (ID 12345)",
+      "bounds": {
+        "x": 116.4296875,
+        "y": 119.5,
+        "width": 172.84375,
+        "height": 26.5
+      },
+      "attributes": {
+        "id": "",
+        "name": "",
+        "text": "Jordan Rivera (ID 12345)",
+        "tag": "td",
+        "value": ""
+      }
+    },
+    {
+      "frame_path": [
+        "contentFrame"
+      ],
+      "role": "cell",
+      "accessible_name": "Account Type:",
+      "bounds": {
+        "x": 10.0,
+        "y": 148.0,
+        "width": 104.4296875,
+        "height": 26.5
+      },
+      "attributes": {
+        "id": "",
+        "name": "",
+        "text": "Account Type:",
+        "tag": "td",
+        "value": ""
+      }
+    },
+    {
+      "frame_path": [
+        "contentFrame"
+      ],
+      "role": "cell",
+      "accessible_name": "savings",
+      "bounds": {
+        "x": 116.4296875,
+        "y": 148.0,
+        "width": 172.84375,
+        "height": 26.5
+      },
+      "attributes": {
+        "id": "",
+        "name": "",
+        "text": "savings",
+        "tag": "td",
+        "value": ""
+      }
+    },
+    {
+      "frame_path": [
+        "contentFrame"
+      ],
+      "role": "cell",
+      "accessible_name": "Initial Deposit:",
+      "bounds": {
+        "x": 10.0,
+        "y": 176.5,
+        "width": 104.4296875,
+        "height": 26.5
+      },
+      "attributes": {
+        "id": "",
+        "name": "",
+        "text": "Initial Deposit:",
+        "tag": "td",
+        "value": ""
+      }
+    },
+    {
+      "frame_path": [
+        "contentFrame"
+      ],
+      "role": "cell",
+      "accessible_name": "$100",
+      "bounds": {
+        "x": 116.4296875,
+        "y": 176.5,
+        "width": 172.84375,
+        "height": 26.5
+      },
+      "attributes": {
+        "id": "",
+        "name": "",
+        "text": "$100",
+        "tag": "td",
+        "value": ""
+      }
+    },
+    {
+      "frame_path": [
+        "contentFrame"
+      ],
+      "role": "cell",
+      "accessible_name": "Nickname:",
+      "bounds": {
+        "x": 10.0,
+        "y": 205.0,
+        "width": 104.4296875,
+        "height": 26.5
+      },
+      "attributes": {
+        "id": "",
+        "name": "",
+        "text": "Nickname:",
+        "tag": "td",
+        "value": ""
+      }
+    },
+    {
+      "frame_path": [
+        "contentFrame"
+      ],
+      "role": "cell",
+      "accessible_name": "Vacation Fund",
+      "bounds": {
+        "x": 116.4296875,
+        "y": 205.0,
+        "width": 172.84375,
+        "height": 26.5
+      },
+      "attributes": {
+        "id": "",
+        "name": "",
+        "text": "Vacation Fund",
+        "tag": "td",
+        "value": ""
+      }
+    }
+  ],
+  "screenshot_ref": "evidence/runs/replay-58bf0b26/step_0015.png",
+  "state_hash": "fad44ba47e99d9674cac10d4b2b01c8a10bf9674dd9769028ed7fc0a6eec1b63",
+  "captured_at": "2026-08-27T18:20:17.971956Z"
+}

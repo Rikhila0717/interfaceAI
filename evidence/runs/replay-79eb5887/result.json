@@ -1,0 +1,7 @@
+{
+  "status": "hard_failure",
+  "failed_step_index": 1,
+  "expected": "textbox element (e5)",
+  "observed": "no matching element",
+  "error": "operator marked failed: permission_denied fault active by design \u2014 nothing to fix, failing the run"
+}

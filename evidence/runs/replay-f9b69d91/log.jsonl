@@ -1,0 +1,2 @@
+{"run_id": "replay-f9b69d91", "step_index": 1, "reason": "unrecoverable_condition", "event": "intervention_raised", "level": "info", "timestamp": "2026-08-27T17:43:32.251542Z"}
+{"run_id": "replay-f9b69d91", "step_index": 1, "kind": "failed", "note": "investigating apparent flakiness (page reverted to about:blank between observations) \u2014 failing this run to retry cleanly", "event": "intervention_resolved", "level": "info", "timestamp": "2026-08-27T17:47:37.141063Z"}

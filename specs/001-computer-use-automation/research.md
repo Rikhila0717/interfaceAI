@@ -109,8 +109,7 @@ this produced is committed at `evidence/runs/discover-5545f083/`.
 
 **2026-08-23 — Groq fallback added after repeated manual testing hit both a transient 503
 and a fully-exhausted 429 free-tier quota in the same session.** See "LLM provider fallback:
-Groq (Llama 4 Scout)" below for the full design — the short version: `GroqLLMClient`
-(`meta-llama/llama-4-scout-17b-16e-instruct`, chosen for vision support) joins the existing
+Groq" below for the full design — the short version: `GroqLLMClient` joins the existing
 `LLMClient` behind a `FallbackLLMClient` that both satisfy the same `DiscoveryLLM` Protocol,
 active only when `GROQ_API_KEY` is set. Constitution Principle II was amended (v1.2.0) first
 to generalize its enforcement from naming `google.genai` specifically to "any LLM provider
@@ -118,7 +117,41 @@ SDK," since `discovery/` now has two. This maps to no requirement ID in
 docs/requirements-traceability.md — see the section below for why that's the correct
 treatment, not an oversight.
 
-## LLM provider fallback: Groq (Llama 4 Scout), beyond-assignment-scope addition
+**2026-08-23 — fallback model re-pinned after a genuine live fallback test found the
+originally-chosen model fully deprecated.** `meta-llama/llama-4-scout-17b-16e-instruct` (the
+vision-capable pick this section originally justified) no longer exists in Groq's catalog at
+all — a real 404 from the live API (`model_not_found`), confirmed absent from
+`client.models.list()` and from Groq's own public docs. A second live probe established there
+is currently **no** vision-capable model on Groq at all: `openai/gpt-oss-120b` hard-400s
+("messages[0].content must be a string") the instant an `image_url` content part is sent,
+rather than silently ignoring it — exactly the failure mode this module's original pick was
+chosen to avoid, now unavoidable because the model that avoided it is gone. `DEFAULT_MODEL`
+is now `openai/gpt-oss-120b`, and `groq_client.py::decide()` sends text-only content
+unconditionally — the screenshot (FR-004 supporting context) is dropped on the Groq path; the
+accessibility-tree inventory, the primary signal, is unaffected. With this fix, a genuine live
+fallback ran end to end: an intentionally-invalidated `GEMINI_API_KEY` produced a real
+`ClientError` (400), `FallbackLLMClient` switched to Groq, and three real, correctly-reasoned
+decisions followed (`type` the member ID, `click` search, `read` the balance cell) — evidence
+at `evidence/runs/discover-d702e013/`. That run separately surfaced an unrelated, pre-existing
+bug: after a `dead_end`-triggered intervention sat unresolved for ~37 minutes, the headed
+Chromium browser was no longer reachable when the run resumed
+(`playwright_adapter.py::_capture_screenshot` raised `TargetClosedError`, uncaught, crashing
+the process) — this affects any long-pending human escalation regardless of LLM provider, so
+it is unrelated to this addition, but real and fixed while here: `SurfaceUnavailableError`
+(`surface/protocol.py`) is now part of `SurfaceAdapter.observe()`'s documented contract,
+raised by `PlaywrightAdapter` on a closed page and caught cleanly at every `observe()`/`act()`
+call site in `discovery/loop.py` as a new `surface_unavailable` `StopReason` — see `/REPORT.md`
+Determinism & error handling and `docs/requirements-traceability.md` R1.3/R6.4.
+
+**2026-08-24 — cost/reliability hardening after a real Groq 429 during manual testing.**
+Bounded `history_summary` (`HISTORY_WINDOW=15`), lossless-trimmed inventory serialization,
+`GroqLLMClient`'s request restructured into real multi-turn messages for Groq's automatic
+prompt caching, `max_retries` raised to 5, and a new `LLMUnavailableError`/`llm_unavailable`
+stop reason so an exhausted-retry provider error stops cleanly instead of crashing. See "LLM
+provider fallback: Groq" below for the full dated account and the alternatives explicitly
+declined (server-side conversation state, a retry queue, a smaller default model).
+
+## LLM provider fallback: Groq, beyond-assignment-scope addition
 
 **This entire section maps to no requirement ID in `docs/requirements-traceability.md`.** The
 assignment brief never asked for multi-provider fallback; it is being added purely for
@@ -141,13 +174,15 @@ stretch goal is handled.
   `except Exception`, so a bug in our own code is never silently rerouted and masked. Absence
   of `GROQ_API_KEY` means no fallback is configured — `cua discover` still works Gemini-only,
   exactly like `GEMINI_API_KEY`'s existing absence behavior (a clear message, not a crash).
-- **Fallback model**: `meta-llama/llama-4-scout-17b-16e-instruct` via Groq's OpenAI-compatible
-  chat-completions API, overridable with a new `--fallback-model` flag on `cua discover` —
-  symmetric with the existing `--model` flag for Gemini, per `contracts/cli.md`. Chosen over
-  the `openai/gpt-oss-*` family specifically because Scout is vision-capable — `gpt-oss` is
-  text-only and would silently drop the screenshot (supporting context per FR-004) whenever
-  the fallback is active, which is a real behavior change worth avoiding rather than accepting
-  by default.
+- **Fallback model**: `openai/gpt-oss-120b` via Groq's OpenAI-compatible chat-completions API,
+  overridable with a new `--fallback-model` flag on `cua discover` — symmetric with the
+  existing `--model` flag for Gemini, per `contracts/cli.md`. Originally `meta-llama/llama-4-
+  scout-17b-16e-instruct` for its vision support; re-pinned 2026-08-23 after a live fallback
+  test found Scout fully removed from Groq's catalog and confirmed, by direct API probe, that
+  no currently-available Groq model accepts an image input at all — see the dated entry above.
+  `groq_client.py::decide()` sends text-only content as a result; the accessibility-tree
+  inventory (FR-004's primary signal) is unaffected, only the supporting screenshot is dropped
+  on this path.
 - **Tool-schema shape deliberately diverges from the Gemini client**: Gemini's function-
   calling schema has limited `anyOf`/discriminated-union support, which is why
   `discovery/llm_client.py` exposes one flat function per `Action` kind (see "Action union →
@@ -164,14 +199,144 @@ stretch goal is handled.
   record which provider/model produced each decision (see data-model.md) — this strengthens
   the existing "structured log of what the agent did and why" requirement (FR-032/R5.1) rather
   than adding new scope, since a reviewer can now see exactly when and why a run fell back.
-- **Alternatives considered**: `openai/gpt-oss-120b`/`gpt-oss-20b` via Groq (rejected as the
-  primary choice — text-only, would drop multimodal grounding); tuning `google-genai`'s own
+- **Alternatives considered**: `meta-llama/llama-4-scout-17b-16e-instruct` (the original pick,
+  vision-capable — rejected only in the sense that reality rejected it first: fully removed
+  from Groq's catalog as of the 2026-08-23 live test above); `qwen/qwen3.6-27b` and
+  `groq/compound`/`compound-mini` (the only other models on this account at the time, all
+  text-only — `gpt-oss-120b` was chosen among these for being the largest/most capable, not
+  for any multimodal advantage none of them have); tuning `google-genai`'s own
   `HttpRetryOptions` (attempts/max_delay) instead of adding a second provider (a real,
   complementary option, not mutually exclusive with this one, but insufficient alone — it
   raises the odds a transient blip is absorbed, but does nothing for a fully quota-exhausted
   key, which is the other failure mode actually observed); a hand-rolled retry loop duplicating
   `google-genai`'s own tenacity-based retry (rejected — Constitution IX, don't duplicate logic
   a vendor SDK already provides).
+
+### 2026-08-24 — cost/reliability hardening after a live manual-test run hit a real Groq 429
+
+Running the Scenario 1 walkthrough from `manual-tests.md` (a genuinely long, multi-field-form
+discovery run) exhausted the account's free-tier 8K-tokens/minute budget on `gpt-oss-120b` and
+crashed with an uncaught `groq.RateLimitError`. Investigation (not guesswork — verified against
+Groq's own docs and the actual account's rate-limit response) found: `_serialize_inventory()`
+and the flattened `history_summary` string were resent in full, growing, on every single call,
+with no bound; and no code path translated an exhausted-retry provider error into a clean stop
+the way `SurfaceUnavailableError` already does for a dead browser. Five changes, all beyond
+assignment scope (this whole section maps to no requirement ID):
+
+- **Bounded `history_summary`** (`discovery/loop.py`, `HISTORY_WINDOW = 15`): computed fresh
+  each call from the last N decisions instead of accumulated unboundedly, with a
+  `"[N earlier step(s) omitted]"` marker when truncated. Deliberately generous — every real run
+  observed live finishes in 3-8 steps, so this is a safety valve for pathological runs (loops,
+  repeated recovery), not a per-run cost optimization; it benefits both providers identically
+  since both build their prompt from the same `history_summary: str` Protocol parameter.
+- **Trimmed, de-duplicated inventory serialization** (`discovery/target_resolution.py`,
+  `serialize_inventory()` — extracted from the copy previously duplicated verbatim in both
+  `llm_client.py` and `groq_client.py`): omits empty/default JSON keys instead of always
+  sending them, and skips elements with no accessible name/text/value (genuinely
+  unreferenceable). Both trims are lossless — nothing the model could have meaningfully used is
+  removed. `ref` numbering stays keyed to each element's *original* index into `elements`,
+  never a compacted re-numbering, since `resolve_target()`/`current_value()` and replay's own
+  observation handling depend on that same list being index-stable.
+- **Restructured `GroqLLMClient`'s request into real multi-turn `messages`** (system prompt,
+  then a stable `"Goal: ..."` message, then one message per bounded-history line, then the
+  always-fresh inventory last) instead of one flattened string, so Groq's automatic
+  prefix-based prompt caching — confirmed via Groq's docs: automatic for `gpt-oss` models,
+  cached tokens don't count against rate limits — can actually apply to the stable prefix.
+  Live-verified against the real API post-change (a real `decide()` call, correct decision
+  returned). Explicit, accepted tradeoff: the bounded/sliding history window means the cached
+  prefix resets once a run exceeds `HISTORY_WINDOW`, so this mainly benefits the common case
+  (short runs, prefix never truncates) plus the system-prompt/tool-schema portion, which stays
+  cached for the whole run regardless of history length.
+- **`max_retries=5`** on the Groq client (default 2). Complements the above, doesn't replace
+  it — more chances for a call to land if the account's per-minute budget frees up mid-backoff,
+  but doesn't reduce how many tokens a call costs.
+- **`LLMUnavailableError`** (`discovery/llm_client.py`, alongside the `DiscoveryLLM` Protocol):
+  raised by `GroqLLMClient.decide()` when `groq.APIError` survives every retry, caught at
+  `loop.py`'s single `decide()` call site as a new `surface_unavailable`-sibling stop reason,
+  `llm_unavailable` — the exact crash this investigation started from. Deliberately not raised
+  by `LLMClient` (Gemini): `FallbackLLMClient` needs the *raw* `ServerError`/`ClientError` from
+  the primary to decide whether to fall back at all; translating them earlier would break that
+  detection. A bare Gemini-only run (no `GROQ_API_KEY`) exhausting Gemini's own retries remains
+  a known, separate, not-yet-covered gap — see `/REPORT.md` Cuts.
+
+**Considered and explicitly declined**: server-side/stateful conversation APIs (neither
+provider's client used here offers this — `google-genai`'s `client.chats` and Groq's
+chat-completions are both client-side history replay under the hood, confirmed by reading the
+SDK source, not assumed); a queue to retry stuck LLM calls asynchronously (rejected —
+architecturally wrong for a live, synchronous, single-operator system driving one real browser
+session in real time, and explicitly the kind of "scaling infrastructure" the brief says not
+to build; see Constitution IX and the brief's anti-goals); switching `DEFAULT_MODEL` to
+`gpt-oss-20b` (rejected after checking Groq's actual rate-limit table — `20b` and `120b` share
+an identical 30 RPM/8K TPM free-tier limit, so this would not have raised the ceiling the way
+it first appeared it might).
+
+Verified by 12 new unit tests (`test_target_resolution.py`, `test_discovery_history_bounding.py`,
+`test_groq_client.py`) plus the full existing suite (104/104), `mypy --strict`, `ruff check`,
+and one live call against the real Groq API confirming the restructured message format is
+accepted and still produces a correct decision.
+
+### 2026-08-24 — two real bugs found by the first live run under the hardening above
+
+Manually running the `manual-tests.md` Scenario 1 goal (open a new sub-account) surfaced two
+genuine bugs, both traced against real evidence, not guessed, and both fixed:
+
+**Bug 1 — the inventory-trimming "lossless" filter (this same session's item 2 above) was
+not actually lossless.** `_is_worth_showing()` skipped any element with no accessible name,
+text, or value — which silently hid every *empty, not-yet-filled-in form field* from the
+model, since an untouched `<input>` starts with exactly that shape. Two live runs in a row
+watched the model reference the adjacent static `"Member ID:"` label cell instead of the real
+`memberId` textbox (which had gone missing from its own prompt), producing a genuine
+zero-progress `dead_end` both times — correctly detected and escalated, but caused entirely
+by this bug, not a model-quality issue as first suspected. Fixed:
+`target_resolution.py::_ALWAYS_SHOW_ROLES` (`textbox`, `searchbox`, `checkbox`, `radio`,
+`combobox`, `button`, `link`) are now always shown regardless of current content; only
+genuinely structural/decorative roles (`cell`, `row`, `heading`, etc.) are skipped when
+blank. `tests/unit/test_target_resolution.py::test_blank_interactive_elements_are_never_
+skipped` is the regression test; the sibling test that had baked in the wrong assumption
+(`role="textbox"` for a "should be skipped" fixture) was corrected to use a non-interactive
+role instead.
+
+**Bug 2 — `timeout_seconds` counted time spent waiting for a human to resolve an
+intervention.** After the fix above, a run's real work took ~30 seconds before hitting a
+*genuine* (non-bug) dead end — the model redundantly re-selected the `accountType` dropdown's
+already-selected default (`<option>` with no `selected` attribute defaults to the first
+entry per HTML spec; confirmed directly from the run's own `step_0003_observation.json`
+showing `value: "savings"` *before* the model's `select` action) — a real zero-progress
+action the detector correctly caught. Resolving it took ~4m49s of human response time; the
+run then timed out immediately on resume, because `start_time` (`loop.py`) is captured once
+before the loop begins and `wait_for_resolution()`'s blocking wait was never excluded from
+the elapsed-time calculation — the budget meant to catch a runaway *agent* was being consumed
+by however long a *human* took to notice and act on an escalation that exists specifically to
+let them deliberate. Fixed: a `paused_seconds` accumulator now tracks time spent inside
+`wait_for_resolution()` and is subtracted from the elapsed-time check. Provider-agnostic —
+this was found via the Groq-fallback manual-testing session but affects any long-pending
+intervention regardless of which LLM is in use, same as the earlier `SurfaceUnavailableError`
+fix. `tests/unit/test_discovery_timeout_pauses_for_intervention.py` proves it with a
+deliberately-slow fake operator (1s) against a budget too tight to survive that wait if it
+still counted (0.5s).
+
+Both fixes map to no requirement ID (Bug 1 lives entirely inside the beyond-scope Groq
+hardening from earlier this session; Bug 2 strengthens existing required behavior — R1.3
+stopping conditions, R6.4 resume — the same treatment as `SurfaceUnavailableError`). Verified
+by 2 new unit tests plus the full suite (106/106), `mypy --strict`, `ruff check`, and two live
+`cua discover` runs against the real Groq API confirming the fixes end to end (correct
+targeting of `e5`/`e6` form fields; a slow-resolved intervention no longer causing an
+immediate timeout on resume).
+
+**A third, non-bug observation from the same manual-testing session.** Of three live
+sub-account discovery attempts (all Groq — Gemini was down every time), one succeeded
+straight through by correctly recognizing the `accountType` dropdown already showed the
+required "Savings" default and skipping it; two redundantly re-selected the same
+already-correct value, producing a real zero-progress `dead_end` (correctly detected and
+escalated both times — confirmed via `state_hash`/`value` in the observation snapshots,
+identical root cause both times). This is `gpt-oss-120b`'s own run-to-run sampling
+non-determinism — same prompt, same tools, same page state, different outcome — not a
+deterministic "Groq is broken" pattern and not a code bug (`target_resolution.py`/`loop.py`
+were re-verified correct against the evidence both times). Not fixable in application code;
+addressed instead with an explicit instruction added to `discovery_groq_v1.md`: check a
+field's current `value`/`text` before acting on it, and skip fields that already match what
+the goal requires rather than re-selecting/re-typing them. A prompt change reduces, but
+cannot guarantee eliminating, a smaller free-tier model's instruction-following gaps.
 
 ## Persistence: filesystem + YAML, no database
 

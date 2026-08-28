@@ -176,6 +176,19 @@ class ActionResult(BaseModel):
     error: str | None = None
 
 
+class SurfaceUnavailableError(Exception):
+    """Raised by `SurfaceAdapter.observe()` when the underlying surface itself is gone (a
+    closed browser tab/window, a killed native process) — distinct from an ordinary
+    perception hiccup on an otherwise-live surface. Found live: a headed Chromium browser
+    left idle for ~37 minutes during a `dead_end` human-escalation wait was no longer
+    reachable on resume; `PlaywrightAdapter.observe()` previously let Playwright's own
+    `TargetClosedError` propagate uncaught, crashing the whole process instead of giving
+    `discovery/loop.py` something typed and surface-agnostic to react to. Never raised by
+    `act()` — an action failing because the surface is gone is still just a failed action
+    (`ActionResult.succeeded=False`, `error` set), since a caller already handles that case;
+    only `observe()`, which has no such fallback shape, needs this."""
+
+
 class SurfaceAdapter(Protocol):
     """The one interface `discovery/` and `replay/` are ever allowed to depend on for
     perceiving or acting on a target surface. `run_id` and the current step index are
@@ -183,7 +196,8 @@ class SurfaceAdapter(Protocol):
     callers only ever see `Observation`/`Action`/`ActionResult`, per `data-model.md`."""
 
     def observe(self) -> Observation:
-        """Perceive the current state of the surface."""
+        """Perceive the current state of the surface. Raises `SurfaceUnavailableError` if
+        the surface itself (not just this observation) is gone."""
         ...
 
     def act(self, action: Action) -> ActionResult:

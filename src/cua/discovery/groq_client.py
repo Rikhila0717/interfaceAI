@@ -15,22 +15,28 @@ does, so robustness (FR-008) never depends on the model supplying independent si
 
 from __future__ import annotations
 
-import base64
 import json
 from pathlib import Path
 from typing import Any
 
+import groq
 from groq import Groq
 from groq.types.chat import (
     ChatCompletion,
-    ChatCompletionContentPartParam,
+    ChatCompletionAssistantMessageParam,
+    ChatCompletionMessageParam,
     ChatCompletionSystemMessageParam,
     ChatCompletionToolParam,
     ChatCompletionUserMessageParam,
 )
 
-from cua.discovery.llm_client import ActionDecision, DiscoveryTurn, FinishDecision
-from cua.discovery.target_resolution import current_value, resolve_target
+from cua.discovery.llm_client import (
+    ActionDecision,
+    DiscoveryTurn,
+    FinishDecision,
+    LLMUnavailableError,
+)
+from cua.discovery.target_resolution import current_value, resolve_target, serialize_inventory
 from cua.surface.protocol import (
     Action,
     ClickAction,
@@ -45,10 +51,15 @@ from cua.surface.protocol import (
     WaitCondition,
 )
 
-DEFAULT_MODEL = "meta-llama/llama-4-scout-17b-16e-instruct"
-# Vision-capable (unlike the `openai/gpt-oss-*` family on Groq, which is text-only and would
-# silently drop the screenshot — supporting context per FR-004 — whenever the fallback is
-# active). See research.md "LLM provider fallback" for the full alternatives-considered list.
+DEFAULT_MODEL = "openai/gpt-oss-120b"
+# Re-pinned 2026-08-23 after a genuine live fallback test: `meta-llama/llama-4-scout-17b-16e-
+# instruct` (the original, vision-capable pick) no longer exists in Groq's model catalog at
+# all — a real 404 from the live API, not a hypothetical. Confirmed via a second live probe
+# that NO currently-available Groq model accepts an `image_url` content part (`gpt-oss-120b`
+# hard-400s with "content must be a string" rather than silently ignoring it) — the exact
+# risk this module's original vision-first pick was chosen to avoid, now unavoidable because
+# the model that avoided it is gone. `decide()` below sends text-only content unconditionally
+# as a result; see research.md "LLM provider fallback" for the full dated account.
 
 _TOOL_NAME = "perform_action"
 _WAIT_KINDS = ("fixed_delay", "element_present", "element_absent", "url_matches")
@@ -180,20 +191,6 @@ def _tools() -> list[ChatCompletionToolParam]:
     ]
 
 
-def _serialize_inventory(elements: list[ObservedElement]) -> list[dict[str, object]]:
-    return [
-        {
-            "ref": f"e{i}",
-            "role": element.role,
-            "accessible_name": element.accessible_name,
-            "text": element.attributes.get("text", "")[:120],
-            "value": element.attributes.get("value", ""),
-            "frame_path": element.frame_path,
-        }
-        for i, element in enumerate(elements)
-    ]
-
-
 def _build_action(args: dict[str, Any], elements: list[ObservedElement]) -> Action:
     kind = args["kind"]
     if kind == "click":
@@ -235,7 +232,13 @@ class GroqLLMClient:
     def __init__(
         self, *, api_key: str, model: str = DEFAULT_MODEL, system_prompt: str | None = None
     ) -> None:
-        self._client = Groq(api_key=api_key)
+        self._client = Groq(api_key=api_key, max_retries=5)
+        # Default is 2. Bumped to 5 after a live run exhausted the default's 3 total
+        # attempts against a rate-limited free-tier account and crashed uncaught (fixed
+        # separately by `LLMUnavailableError` below) — more attempts gives a transient
+        # per-minute budget more chances to free up mid-backoff. This does not reduce how
+        # many tokens a call costs; it is a complement to the request-size trims below, not
+        # a substitute. See research.md "LLM provider fallback".
         self._model = model
         self._tools = _tools()
         self._system_prompt = system_prompt or _load_default_prompt()
@@ -248,30 +251,64 @@ class GroqLLMClient:
         screenshot_bytes: bytes,
         history_summary: str,
     ) -> DiscoveryTurn:
-        inventory = json.dumps(_serialize_inventory(elements), indent=2)
-        prompt_text = (
-            f"Goal: {goal}\n\n"
-            f"History so far:\n{history_summary or '(nothing yet — this is the first step)'}\n\n"
-            f"Current element inventory (JSON):\n{inventory}\n"
-        )
-        content: list[ChatCompletionContentPartParam] = [
-            {"type": "text", "text": prompt_text}
-        ]
-        if screenshot_bytes:
-            b64 = base64.b64encode(screenshot_bytes).decode("ascii")
-            content.append(
-                {"type": "image_url", "image_url": {"url": f"data:image/png;base64,{b64}"}}
-            )
+        del screenshot_bytes
+        # No currently-available Groq model accepts an `image_url` content part — verified
+        # live 2026-08-23: `openai/gpt-oss-120b` hard-400s ("content must be a string") rather
+        # than silently ignoring it, and the vision-capable model this client originally
+        # targeted (`meta-llama/llama-4-scout-17b-16e-instruct`) no longer exists in Groq's
+        # catalog at all. Content is plain text unconditionally; the screenshot is always
+        # dropped on this path. This degrades supporting context (FR-004) but not the primary
+        # signal — the accessibility-tree element inventory below is unaffected and remains
+        # authoritative, exactly as it is for the Gemini path. See research.md "LLM provider
+        # fallback" for the full dated account.
+        inventory = json.dumps(serialize_inventory(elements), indent=2)
 
-        response = self._client.chat.completions.create(
-            model=self._model,
-            messages=[
-                ChatCompletionSystemMessageParam(role="system", content=self._system_prompt),
-                ChatCompletionUserMessageParam(role="user", content=content),
-            ],
-            tools=self._tools,
-            tool_choice="required",
+        # Restructured into real multi-turn messages (2026-08-24), not one flattened
+        # string, so Groq's automatic prefix-based prompt caching (gpt-oss models; cached
+        # tokens don't count against rate limits — verified against Groq's docs) can
+        # actually apply: the system prompt and this "Goal: ..." message stay byte-
+        # identical for the whole run and cache reliably from the second call onward. Only
+        # the final inventory message is genuinely new every call, as it must be — it's the
+        # current screen state, never cacheable by construction. The history portion
+        # (already bounded by loop.py's `HISTORY_WINDOW`) grows as a stable, cache-eligible
+        # prefix while short, then loses that stability once the window starts sliding —
+        # an accepted tradeoff between bounded prompt size and cache stability, not an
+        # oversight; see research.md "LLM provider fallback" for the full account.
+        messages: list[ChatCompletionMessageParam] = [
+            ChatCompletionSystemMessageParam(role="system", content=self._system_prompt),
+            ChatCompletionUserMessageParam(role="user", content=f"Goal: {goal}"),
+        ]
+        if history_summary:
+            for line in history_summary.split("\n"):
+                messages.append(
+                    ChatCompletionAssistantMessageParam(role="assistant", content=line)
+                )
+        else:
+            messages.append(
+                ChatCompletionUserMessageParam(
+                    role="user", content="(nothing yet — this is the first step)"
+                )
+            )
+        messages.append(
+            ChatCompletionUserMessageParam(
+                role="user", content=f"Current element inventory (JSON):\n{inventory}"
+            )
         )
+
+        try:
+            response = self._client.chat.completions.create(
+                model=self._model,
+                messages=messages,
+                tools=self._tools,
+                tool_choice="required",
+            )
+        except groq.APIError as exc:
+            # Covers RateLimitError/InternalServerError/APIConnectionError/APITimeoutError
+            # alike — every retry (max_retries=5 above) already exhausted. Found live: this
+            # used to propagate raw and crash the whole process. Never a bare
+            # `except Exception` — a bug in our own response parsing below still surfaces
+            # as itself, not masked as "provider unavailable".
+            raise LLMUnavailableError(f"Groq API unavailable after retries: {exc}") from exc
         return self._parse_response(response, elements)
 
     def _parse_response(

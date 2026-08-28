@@ -329,7 +329,14 @@ the originally recorded flow.
   the stable lookup key used to invoke it during replay. *(R2.7)*
 - **FR-018**: System MUST support a per-institution override layer that patches individual
   control targets or business-outcome definitions for a given artifact without requiring the
-  underlying flow to be re-recorded. *(R7.2)*
+  underlying flow to be re-recorded. *(R7.2)* Extended in implementation to also patch a
+  per-step checkpoint's condition and the overall success condition — see `data-model.md`'s
+  `InstitutionOverride` and `/REPORT.md` Heterogeneity & multi-tenant: once a checkpoint is
+  built from real on-screen content (not a `<frameset>`-app-trivial `url_matches`), it is
+  exactly as institution-specific as the `outcome_overrides` free-text matching this
+  requirement already anticipates, so the same patch point is needed at the per-step/overall
+  level to keep this requirement's "without requiring the underlying flow to be re-recorded"
+  guarantee real.
 - **FR-049**: When a discovery run succeeds under a capability name that already has a saved
   artifact, System MUST save the result as a new draft version under that same name rather
   than overwriting the existing artifact; the previously approved version, if any, MUST
