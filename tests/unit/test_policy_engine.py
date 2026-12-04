@@ -92,9 +92,7 @@ def test_decision_carries_the_candidate_action() -> None:
     assert decision.action == action
 
 
-def test_shipped_allowlist_permits_fault_suffixed_entry_navigation_and_in_session_actions() -> (
-    None
-):
+def test_shipped_allowlist_permits_fault_suffixed_entry_navigation_and_in_session_actions() -> None:
     """Regression (spec EXT-4; found live running quickstart.md's EXT-4 scenario end to end,
     T057): `cua eval reliability`'s `FaultKind` variations navigate to
     `http://localhost:8000/?fault=<kind>`, a literal destination string the bare

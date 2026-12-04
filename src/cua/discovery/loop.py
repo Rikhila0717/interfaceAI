@@ -162,8 +162,10 @@ def run_discovery(
     crashed run from its last completed step instead of navigating to `target_entry_point` —
     `adapter` must already be a freshly relaunched surface (a crashed browser cannot itself
     be resumed, only relaunched); this function never launches one itself."""
-    chain = hook_chain if hook_chain is not None else build_default_hook_chain(
-        policy=policy, evidence=evidence
+    chain = (
+        hook_chain
+        if hook_chain is not None
+        else build_default_hook_chain(policy=policy, evidence=evidence)
     )
     evidence.log_event(
         "discovery_started",
@@ -234,9 +236,7 @@ def run_discovery(
         )
         resume_pre_decision = chain.run_pre(navigate_action, resume_context)
         if isinstance(resume_pre_decision, Deny):
-            evidence.log_event(
-                "action_refused", reason=resume_pre_decision.reason, step_index=-1
-            )
+            evidence.log_event("action_refused", reason=resume_pre_decision.reason, step_index=-1)
             return DiscoveryRun(
                 run_id=run_id,
                 goal=goal,
@@ -490,8 +490,7 @@ def run_discovery(
                 recent_decisions=decisions[-HISTORY_WINDOW:],
                 remaining_max_steps=effective_max_steps - steps_taken_this_segment,
                 remaining_timeout_seconds=(
-                    effective_timeout_seconds
-                    - (time.monotonic() - start_time - paused_seconds)
+                    effective_timeout_seconds - (time.monotonic() - start_time - paused_seconds)
                 ),
                 paused_seconds=paused_seconds,
                 pending_intervention_run_id=None,

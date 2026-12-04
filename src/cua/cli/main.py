@@ -163,8 +163,7 @@ def _resolve_bindings(
     if bindings_file is not None:
         bindings.extend(_load_bindings_file(bindings_file))
     input_parameters = [
-        InputParamSpec(name=b.name, type=b.type, required=True, secret=b.secret)
-        for b in bindings
+        InputParamSpec(name=b.name, type=b.type, required=True, secret=b.secret) for b in bindings
     ]
     parameter_bindings = {b.name: b.value for b in bindings}
     return input_parameters, parameter_bindings
@@ -233,8 +232,7 @@ def discover(
         None,
         "--bindings-file",
         help=(
-            "YAML list of {name, value, type, secret} bindings, merged with --bind (spec "
-            "EXT-3)."
+            "YAML list of {name, value, type, secret} bindings, merged with --bind (spec EXT-3)."
         ),
     ),
 ) -> None:
@@ -625,9 +623,7 @@ def eval_trajectory(
                 # run since fallback is sticky-per-run by design (beyond assignment scope —
                 # see research.md "LLM provider fallback"); a baseline/comparison report
                 # must reflect the real chain, not a Gemini-only stand-in that drops it.
-                groq_client = GroqLLMClient(
-                    api_key=settings.groq_api_key, model=GROQ_DEFAULT_MODEL
-                )
+                groq_client = GroqLLMClient(api_key=settings.groq_api_key, model=GROQ_DEFAULT_MODEL)
                 llm_client = FallbackLLMClient(primary=gemini_client, secondary=groq_client)
 
         try:
@@ -738,9 +734,7 @@ def eval_reliability(
 
     policy_config = get_settings().load_allowlist()
 
-    def real_replay(
-        spec: CapabilitySpec, override: object, run_id: str
-    ) -> ReplayResult:
+    def real_replay(spec: CapabilitySpec, override: object, run_id: str) -> ReplayResult:
         with run_lock(EVIDENCE_DIR, run_id=run_id):
             with sync_playwright() as playwright:
                 browser = playwright.chromium.launch(headless=False)

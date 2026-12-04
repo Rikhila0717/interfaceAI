@@ -170,9 +170,7 @@ def test_offline_scripted_llm_is_deterministic_given_the_same_observation_sequen
         llm = ScriptedOfflineLLM(steps_to_finish=2)
         turns: list[tuple[str, str | None]] = []
         for _ in range(4):
-            turn = llm.decide(
-                goal="g", elements=elements, screenshot_bytes=b"", history_summary=""
-            )
+            turn = llm.decide(goal="g", elements=elements, screenshot_bytes=b"", history_summary="")
             kind = type(turn).__name__
             label = None
             if isinstance(turn, ActionDecision) and isinstance(turn.action, ClickAction):

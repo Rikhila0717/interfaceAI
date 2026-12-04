@@ -36,6 +36,11 @@ dev = [
     "mypy",
     "ruff",
     "types-PyYAML",
+    # Not a runtime dependency (EXT-6's `cua[otel]` extra stays optional/off-by-default,
+    # FR-040) — needed only so mypy --strict can resolve observability/otel_export.py's
+    # TYPE_CHECKING-only imports in CI, which installs dependency-groups, not extras.
+    "opentelemetry-sdk",
+    "opentelemetry-exporter-otlp",
 ]
 
 [build-system]

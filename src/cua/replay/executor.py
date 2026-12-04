@@ -220,8 +220,10 @@ def execute_step(
     proceeding, never assuming an action worked"). `hook_chain`, if given, replaces the
     default safety/redaction/audit-log chain `replay_capability()` builds; `None` (the
     default, used by every existing direct caller/test) builds one from `policy`/`evidence`."""
-    chain = hook_chain if hook_chain is not None else build_default_hook_chain(
-        policy=policy, evidence=evidence
+    chain = (
+        hook_chain
+        if hook_chain is not None
+        else build_default_hook_chain(policy=policy, evidence=evidence)
     )
     action = _substitute_parameters(step.action_template, parameters)
     observation = adapter.observe()
@@ -399,8 +401,10 @@ def replay_capability(
     parameters, outputs, or success condition. `hook_chain`, if given, replaces the default
     safety/redaction/audit-log chain (spec EXT-5a) for every step of this run; `None` (the
     default) builds one from `policy`/`evidence`, preserving today's exact behavior."""
-    chain = hook_chain if hook_chain is not None else build_default_hook_chain(
-        policy=policy, evidence=evidence
+    chain = (
+        hook_chain
+        if hook_chain is not None
+        else build_default_hook_chain(policy=policy, evidence=evidence)
     )
     if institution_override is not None:
         spec = apply_override(spec, institution_override)

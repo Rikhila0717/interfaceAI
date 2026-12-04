@@ -106,9 +106,9 @@ def test_mcp_server_package_exists_and_is_scanned() -> None:
     second, independent entry point into the deterministic replay path (an assistant-
     triggered `replay_workflow`/`get_run_report` call), so it needs the identical guarantee:
     no path to `discovery/` or any LLM provider SDK, not just `replay/` itself."""
-    assert _cua_module_files(
-        "cua.mcp_server"
-    ), "cua.mcp_server resolved to no files — scanner is broken"
+    assert _cua_module_files("cua.mcp_server"), (
+        "cua.mcp_server resolved to no files — scanner is broken"
+    )
 
 
 def test_mcp_server_never_imports_discovery_or_llm_client() -> None:

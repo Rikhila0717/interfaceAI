@@ -39,8 +39,10 @@ def test_disabled_exporter_builds_no_tracer_and_never_touches_opentelemetry() ->
     exporter = TraceExporter(TraceExportSettings(enabled=False))
 
     assert exporter.enabled is False
-    with exporter.run_span("r1"), exporter.step_span("r1", 0), exporter.model_call_span(
-        ModelCallSpanAttributes(model="m", provider="p", latency_ms=1.0)
+    with (
+        exporter.run_span("r1"),
+        exporter.step_span("r1", 0),
+        exporter.model_call_span(ModelCallSpanAttributes(model="m", provider="p", latency_ms=1.0)),
     ):
         pass  # no exception, no span, no network call — a pure no-op.
 
@@ -61,9 +63,7 @@ def test_disabled_export_leaves_log_jsonl_unchanged(tmp_path: Path) -> None:
     evidence_enabled_absent.log_event("discovery_started", goal="g")
 
     log_a = (tmp_path / "disabled" / "runs" / "r1" / "log.jsonl").read_text(encoding="utf-8")
-    log_b = (
-        tmp_path / "enabled_absent" / "runs" / "r1" / "log.jsonl"
-    ).read_text(encoding="utf-8")
+    log_b = (tmp_path / "enabled_absent" / "runs" / "r1" / "log.jsonl").read_text(encoding="utf-8")
     # Strip the one genuinely-different field (timestamp) before comparing.
     event_a = json.loads(log_a)
     event_b = json.loads(log_b)

@@ -99,9 +99,7 @@ class SuccessAdapter:
         self.acted.append(action)
         if isinstance(action, TypeAction):
             self._value = action.value
-        return ActionResult(
-            action=action, succeeded=True, post_observation=self.observe()
-        )
+        return ActionResult(action=action, succeeded=True, post_observation=self.observe())
 
 
 class NotFoundAdapter:
