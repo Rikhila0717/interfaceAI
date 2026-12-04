@@ -17,7 +17,14 @@ dependencies = [
     "structlog",
     "pyyaml",
     "groq>=1.6.0",
+    "mcp",
 ]
+
+[project.optional-dependencies]
+# EXT-6 (agent harness upgrade, specs/002-agent-harness-upgrade): step-level trace export is
+# off by default and only needs these when a user opts in, so they are an extra, not a core
+# dependency.
+otel = ["opentelemetry-sdk", "opentelemetry-exporter-otlp"]
 
 [project.scripts]
 cua = "cua.cli.main:main"
@@ -59,3 +66,7 @@ extend-immutable-calls = ["typer.Option", "typer.Argument"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 asyncio_mode = "auto"
+markers = [
+    "eval: slow, potentially model-cost-incurring reliability/trajectory evaluation tests (specs/002-agent-harness-upgrade) — excluded from the default run, invoke explicitly with `pytest -m eval`.",
+]
+addopts = "-m 'not eval'"

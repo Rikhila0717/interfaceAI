@@ -41,6 +41,21 @@ entries:
     allowed_actions: [navigate, click, type, select, key_press, wait, read]
   - url_pattern: "http://127.0.0.1:8000/"
     allowed_actions: [navigate, click, type, select, key_press, wait, read]
+  # `?fault=<kind>`-suffixed entry navigation (spec EXT-4, `cua eval reliability`'s
+  # fault-variation mechanism, `mock_target/app.py`'s own session-fault query convention) —
+  # a genuinely different literal destination string from the bare entry above (fnmatch does
+  # exact string matching, no DNS/query-string normalization), so it needs its own entry. Same
+  # full action set as the bare entry, not navigate-only: this *is* a frameset app, so once
+  # loaded with `?fault=...`, `current_url` carries that exact query string for the entire
+  # session (it never reverts to the bare, query-free URL — the top-level page never
+  # navigates again), so every subsequent in-session action is checked against THIS literal
+  # destination, same as the bare entry is for an unfaulted session. Found live running
+  # `specs/002-agent-harness-upgrade/quickstart.md`'s EXT-4 scenario end to end (T057) — see
+  # `/REPORT.md` Cuts.
+  - url_pattern: "http://localhost:8000/*fault=*"
+    allowed_actions: [navigate, click, type, select, key_press, wait, read]
+  - url_pattern: "http://127.0.0.1:8000/*fault=*"
+    allowed_actions: [navigate, click, type, select, key_press, wait, read]
   - url_pattern: "http://localhost:8000/frame/top"
     allowed_actions: [navigate, read]
   - url_pattern: "http://127.0.0.1:8000/frame/top"

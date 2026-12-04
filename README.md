@@ -93,9 +93,99 @@ claimed.
 | `cua replay <name> [--version] [--institution] --param key=value ...` | Deterministic replay, no LLM involved. Exit codes: `0` success, `2` business outcome, `1` hard failure. |
 | `cua serve-mock [--institution variant_a\|variant_b] [--port] [--fault ...]` | Run the bundled mock legacy servicing console. |
 | `cua serve-console [--port]` | Run the operator escalation/approval console. |
+| `cua mcp-serve` | Run the assistant-facing MCP server over stdio — see "Connecting an AI assistant" below. |
 | `cua evidence show <run-id>` | View a run's structured log and evidence. |
+| `cua discover --resume RUN_ID` | Resume a crashed discovery run from its last checkpoint — see "Agent harness" below. |
+| `cua discover ... --bind NAME=VALUE[:type[:secret]] \| --bindings-file PATH` | Declare typed input parameters (and, for a secret, the environment-variable name holding it) while saving a discovery run. |
+| `cua eval trajectory --goal ... --target-url ... --runs N [--offline]` | Score discovery by its path (steps-to-goal, stop-reason distribution, wasted steps), not just whether it finished. |
+| `cua eval reliability --workflow NAME ... --variation TOKEN ... [--repeats] [--threshold] [--out]` | Model-free: replay approved workflows across named UI variations; exit code doubles as a CI gate. |
 
-Full contract: `specs/001-computer-use-automation/contracts/cli.md`.
+Full contract: `specs/001-computer-use-automation/contracts/cli.md` (original system) and
+`specs/002-agent-harness-upgrade/contracts/cli-additions.md`/`mcp-tools.md` (agent harness).
+
+## Connecting an AI assistant (MCP)
+
+`cua mcp-serve` exposes three tools — `list_workflows`, `replay_workflow`, `get_run_report` —
+so Claude Desktop or Claude Code can replay **approved** workflows under exactly the same
+safety checks as the CLI. It cannot discover new workflows, approve drafts, or change the
+allowlist; draft workflows are invisible to it; secret-flagged inputs are refused if supplied
+and are resolved from the environment instead. Full contract, including every error case:
+`specs/002-agent-harness-upgrade/contracts/mcp-tools.md`.
+
+**Claude Desktop** — add to `claude_desktop_config.json`:
+
+```json
+{
+  "mcpServers": {
+    "cua": {
+      "command": "uv",
+      "args": ["run", "cua", "mcp-serve"],
+      "cwd": "/absolute/path/to/this/repository"
+    }
+  }
+}
+```
+
+**Claude Code**:
+
+```bash
+claude mcp add cua -- uv run cua mcp-serve
+```
+
+(Run from this repository's root, or set `cwd` in the config above — `cua mcp-serve` resolves
+`capabilities/`/`evidence/` relative to its working directory, same as every other `cua`
+command.) No additional login or token is required beyond whatever already gates running
+`cua` locally.
+
+## Agent harness
+
+Beyond the original discover → distill → replay system above, `specs/002-agent-harness-upgrade/`
+adds an assistant-facing entry point, crash resilience, and two model-free evaluation tools —
+each a deliberate, beyond-assignment-scope extension (`EXT-1` through `EXT-6`; see `/REPORT.md`
+"Agent harness upgrade: declared extensions"), never folded into the original requirement
+traceability table.
+
+**Resume a killed discovery** (EXT-5b) — a discovery run checkpoints after every completed step
+(`evidence/runs/<run-id>/checkpoint.json`, redacted, atomically written); killing the process
+mid-run and resuming picks up from the last completed step instead of starting over:
+
+```bash
+uv run cua discover \
+  --goal "look up member 12345 and read their current savings balance" \
+  --target-url http://localhost:8000/ --name resume-demo &
+DISCOVER_PID=$!
+sleep 2 && kill -9 $DISCOVER_PID        # simulate a crash mid-run
+
+uv run cua discover --resume discover-XXXXXXXX   # the run ID printed when the first command started
+```
+
+A live-state mismatch on resume (the page looks different than the checkpoint recorded) raises
+a human-decision request through the operator console instead of guessing and proceeding.
+
+**Measure reliability across UI variations, with no model** (EXT-4) — replay already-approved
+workflows against named variations (an institution override, a `mock_target` fault, or both
+combined as `institution:fault`), repeated N times each, as a CI-gateable command:
+
+```bash
+uv run cua eval reliability \
+  --workflow lookup-member-balance --workflow lookup-member-checking \
+  --variation variant_b --variation no_such_member \
+  --repeats 3 --threshold 0.9
+echo "exit code: $?"   # non-zero if (success + business_outcome) / total < threshold
+```
+
+**Score discovery by its path, not just its ending** (EXT-5c):
+
+```bash
+uv run cua eval trajectory \
+  --goal "look up member 12345 and read their current savings balance" \
+  --target-url http://localhost:8000/ --runs 10
+```
+
+Reports steps-to-goal median/p90, stop-reason distribution, goal-reached rate, and a
+wasted-step count — JSON + Markdown under `evidence/evals/`. `--offline` substitutes a
+deterministic scripted fake LLM for CI-cost-free scorer testing; never used to produce a report
+cited as a baseline or comparison.
 
 ## Development
 
@@ -110,17 +200,22 @@ uv run pytest            # unit, integration, and boundary tests — no network/
 
 ```text
 src/cua/
-  surface/     perception/action seam (Constitution III) — SurfaceAdapter Protocol, PlaywrightAdapter
-  artifact/    the capability artifact schema, filesystem store, per-institution override layer
-  policy/      the allowlist choke point (authorize()) and risk classification
-  evidence/    redaction (redact()) and the per-run evidence writer
-  control/     the escalation control-transfer state machine (ControlLease, InterventionRequest)
-  discovery/   the LLM-driven observe-decide-act loop and distillation into an artifact
-  replay/      the deterministic replay executor — imports neither discovery/ nor google.genai
-  console/     the operator escalation/approval console (FastAPI + Jinja2 + HTMX)
-  mock_target/ the self-contained mock legacy servicing console (two branded variants)
-  cli/         the `cua` Typer CLI
+  surface/       perception/action seam (Constitution III) — SurfaceAdapter Protocol, PlaywrightAdapter
+  artifact/      the capability artifact schema, filesystem store, per-institution override layer
+  policy/        the allowlist choke point (authorize()) and risk classification
+  evidence/      redaction (redact()) and the per-run evidence writer
+  control/       escalation control-transfer (ControlLease, InterventionRequest) + the cross-process run lock
+  discovery/     the LLM-driven observe-decide-act loop, checkpoint/resume, and distillation into an artifact
+  replay/        the deterministic replay executor — imports neither discovery/ nor google.genai
+  console/       the operator escalation/approval console (FastAPI + Jinja2 + HTMX)
+  mock_target/   the self-contained mock legacy servicing console (two branded variants)
+  harness/       the pluggable, priority-ordered hook chain (EXT-5a) wrapping every action
+  mcp_server/    the assistant-facing MCP server (EXT-1) — list/replay/report, approved-only
+  evals/         model-free reliability (EXT-4) and trajectory (EXT-5c) evaluation tools
+  observability/ off-by-default, redacted OTLP trace export (EXT-6)
+  cli/           the `cua` Typer CLI
 ```
 
-See `specs/001-computer-use-automation/plan.md` for the full technical plan and
-`specs/001-computer-use-automation/data-model.md` for every entity's shape.
+See `specs/001-computer-use-automation/plan.md`/`data-model.md` for the original system's full
+technical plan and every entity's shape, and `specs/002-agent-harness-upgrade/plan.md`/
+`data-model.md` for the agent-harness upgrade's.

@@ -1,0 +1,350 @@
+{
+  "run_id": "trajectory-c7383153",
+  "step_index": 1,
+  "url": "http://localhost:8000/",
+  "elements": [
+    {
+      "frame_path": [
+        "topFrame"
+      ],
+      "role": "table",
+      "accessible_name": "MEADOWBROOK CREDIT UNION \u2014 Member Servicing Console\tOperator: teller01",
+      "bounds": {
+        "x": 0.0,
+        "y": 0.0,
+        "width": 1280.0,
+        "height": 29.0
+      },
+      "attributes": {
+        "id": "",
+        "name": "",
+        "text": "MEADOWBROOK CREDIT UNION \u2014 Member Servicing Console\tOperator: teller01",
+        "tag": "table",
+        "value": ""
+      }
+    },
+    {
+      "frame_path": [
+        "topFrame"
+      ],
+      "role": "row",
+      "accessible_name": "MEADOWBROOK CREDIT UNION \u2014 Member Servicing Console\tOperator: teller01",
+      "bounds": {
+        "x": 0.0,
+        "y": 0.0,
+        "width": 1280.0,
+        "height": 29.0
+      },
+      "attributes": {
+        "id": "",
+        "name": "",
+        "text": "MEADOWBROOK CREDIT UNION \u2014 Member Servicing Console\tOperator: teller01",
+        "tag": "tr",
+        "value": ""
+      }
+    },
+    {
+      "frame_path": [
+        "topFrame"
+      ],
+      "role": "cell",
+      "accessible_name": "MEADOWBROOK CREDIT UNION \u2014 Member Servicing Console",
+      "bounds": {
+        "x": 0.0,
+        "y": 0.0,
+        "width": 1064.1171875,
+        "height": 29.0
+      },
+      "attributes": {
+        "id": "",
+        "name": "",
+        "text": "MEADOWBROOK CREDIT UNION \u2014 Member Servicing Console",
+        "tag": "td",
+        "value": ""
+      }
+    },
+    {
+      "frame_path": [
+        "topFrame"
+      ],
+      "role": "cell",
+      "accessible_name": "Operator: teller01",
+      "bounds": {
+        "x": 1064.1171875,
+        "y": 0.0,
+        "width": 215.8828125,
+        "height": 29.0
+      },
+      "attributes": {
+        "id": "",
+        "name": "",
+        "text": "Operator: teller01",
+        "tag": "td",
+        "value": ""
+      }
+    },
+    {
+      "frame_path": [
+        "contentFrame"
+      ],
+      "role": "button",
+      "accessible_name": "Search",
+      "bounds": {
+        "x": 210.03125,
+        "y": 92.0,
+        "width": 58.2421875,
+        "height": 21.5
+      },
+      "attributes": {
+        "id": "",
+        "name": "",
+        "text": "",
+        "tag": "input",
+        "value": "Search"
+      }
+    },
+    {
+      "frame_path": [
+        "contentFrame"
+      ],
+      "role": "textbox",
+      "accessible_name": null,
+      "bounds": {
+        "x": 108.53125,
+        "y": 92.0,
+        "width": 93.5,
+        "height": 21.5
+      },
+      "attributes": {
+        "id": "",
+        "name": "memberId",
+        "text": "",
+        "tag": "input",
+        "value": ""
+      }
+    },
+    {
+      "frame_path": [
+        "contentFrame"
+      ],
+      "role": "table",
+      "accessible_name": "Member ID:\t\t",
+      "bounds": {
+        "x": 8.0,
+        "y": 79.0,
+        "width": 1264.0,
+        "height": 63.5
+      },
+      "attributes": {
+        "id": "",
+        "name": "",
+        "text": "Member ID:\t\t",
+        "tag": "table",
+        "value": ""
+      }
+    },
+    {
+      "frame_path": [
+        "contentFrame"
+      ],
+      "role": "table",
+      "accessible_name": "Member ID:\t\t",
+      "bounds": {
+        "x": 16.0,
+        "y": 87.0,
+        "width": 257.2734375,
+        "height": 31.5
+      },
+      "attributes": {
+        "id": "",
+        "name": "",
+        "text": "Member ID:\t\t",
+        "tag": "table",
+        "value": ""
+      }
+    },
+    {
+      "frame_path": [
+        "contentFrame"
+      ],
+      "role": "table",
+      "accessible_name": "Enter a member ID above and click Search to look up account balances.",
+      "bounds": {
+        "x": 8.0,
+        "y": 142.5,
+        "width": 475.7265625,
+        "height": 30.5
+      },
+      "attributes": {
+        "id": "",
+        "name": "",
+        "text": "Enter a member ID above and click Search to look up account balances.",
+        "tag": "table",
+        "value": ""
+      }
+    },
+    {
+      "frame_path": [
+        "contentFrame"
+      ],
+      "role": "row",
+      "accessible_name": "Member ID:\t\t",
+      "bounds": {
+        "x": 9.0,
+        "y": 80.0,
+        "width": 1262.0,
+        "height": 61.5
+      },
+      "attributes": {
+        "id": "",
+        "name": "",
+        "text": "Member ID:\t\t",
+        "tag": "tr",
+        "value": ""
+      }
+    },
+    {
+      "frame_path": [
+        "contentFrame"
+      ],
+      "role": "row",
+      "accessible_name": "Member ID:\t\t",
+      "bounds": {
+        "x": 18.0,
+        "y": 89.0,
+        "width": 253.2734375,
+        "height": 27.5
+      },
+      "attributes": {
+        "id": "",
+        "name": "",
+        "text": "Member ID:\t\t",
+        "tag": "tr",
+        "value": ""
+      }
+    },
+    {
+      "frame_path": [
+        "contentFrame"
+      ],
+      "role": "row",
+      "accessible_name": "Enter a member ID above and click Search to look up account balances.",
+      "bounds": {
+        "x": 10.0,
+        "y": 144.5,
+        "width": 471.7265625,
+        "height": 26.5
+      },
+      "attributes": {
+        "id": "",
+        "name": "",
+        "text": "Enter a member ID above and click Search to look up account balances.",
+        "tag": "tr",
+        "value": ""
+      }
+    },
+    {
+      "frame_path": [
+        "contentFrame"
+      ],
+      "role": "cell",
+      "accessible_name": "Member ID:\t\t",
+      "bounds": {
+        "x": 9.0,
+        "y": 80.0,
+        "width": 1262.0,
+        "height": 61.5
+      },
+      "attributes": {
+        "id": "",
+        "name": "",
+        "text": "Member ID:\t\t",
+        "tag": "td",
+        "value": ""
+      }
+    },
+    {
+      "frame_path": [
+        "contentFrame"
+      ],
+      "role": "cell",
+      "accessible_name": "Member ID:",
+      "bounds": {
+        "x": 18.0,
+        "y": 89.0,
+        "width": 85.53125,
+        "height": 27.5
+      },
+      "attributes": {
+        "id": "",
+        "name": "",
+        "text": "Member ID:",
+        "tag": "td",
+        "value": ""
+      }
+    },
+    {
+      "frame_path": [
+        "contentFrame"
+      ],
+      "role": "cell",
+      "accessible_name": null,
+      "bounds": {
+        "x": 105.53125,
+        "y": 89.0,
+        "width": 99.5,
+        "height": 27.5
+      },
+      "attributes": {
+        "id": "",
+        "name": "",
+        "text": "",
+        "tag": "td",
+        "value": ""
+      }
+    },
+    {
+      "frame_path": [
+        "contentFrame"
+      ],
+      "role": "cell",
+      "accessible_name": null,
+      "bounds": {
+        "x": 207.03125,
+        "y": 89.0,
+        "width": 64.2421875,
+        "height": 27.5
+      },
+      "attributes": {
+        "id": "",
+        "name": "",
+        "text": "",
+        "tag": "td",
+        "value": ""
+      }
+    },
+    {
+      "frame_path": [
+        "contentFrame"
+      ],
+      "role": "cell",
+      "accessible_name": "Enter a member ID above and click Search to look up account balances.",
+      "bounds": {
+        "x": 10.0,
+        "y": 144.5,
+        "width": 471.7265625,
+        "height": 26.5
+      },
+      "attributes": {
+        "id": "",
+        "name": "",
+        "text": "Enter a member ID above and click Search to look up account balances.",
+        "tag": "td",
+        "value": ""
+      }
+    }
+  ],
+  "screenshot_ref": "evidence/runs/trajectory-c7383153/step_0001.png",
+  "state_hash": "0c3448e8becbfd61abcebf1959a8bcf9a8aa977114adc5c2552057556bd0c4ed",
+  "captured_at": "2026-12-03T20:00:02.165972Z"
+}

@@ -3,6 +3,9 @@ every action in discovery and replay passes through (spec FR-027, FR-028)."""
 
 from __future__ import annotations
 
+from pathlib import Path
+
+from cua.config.settings import get_settings
 from cua.policy.engine import authorize
 from cua.policy.models import AllowlistConfig, AllowlistEntry
 from cua.policy.risk import classify_risk
@@ -12,6 +15,7 @@ from cua.surface.protocol import (
     ReadAction,
     TargetDescriptor,
     TargetSignal,
+    TypeAction,
     WaitAction,
     WaitCondition,
 )
@@ -86,6 +90,43 @@ def test_decision_carries_the_candidate_action() -> None:
     decision = authorize(action, current_url="http://localhost:8000/search", config=config)
 
     assert decision.action == action
+
+
+def test_shipped_allowlist_permits_fault_suffixed_entry_navigation_and_in_session_actions() -> (
+    None
+):
+    """Regression (spec EXT-4; found live running quickstart.md's EXT-4 scenario end to end,
+    T057): `cua eval reliability`'s `FaultKind` variations navigate to
+    `http://localhost:8000/?fault=<kind>`, a literal destination string the bare
+    `"http://localhost:8000/"` entry's exact fnmatch pattern does not match. Because this is a
+    frameset app whose top-level `current_url` never changes once loaded (see
+    `config/allowlist.yaml`'s own header comment), *every* in-session action — not just the
+    first navigate — is checked against that same query-stringed destination, so the fix must
+    cover the full action set, not just `navigate`."""
+    config = get_settings().load_allowlist()
+    faulted_url = "http://localhost:8000/?fault=no_such_member"
+
+    navigate_decision = authorize(
+        NavigateAction(url=faulted_url), current_url="about:blank", config=config
+    )
+    assert navigate_decision.allowed is True
+
+    type_decision = authorize(
+        TypeAction(target=_target_labeled("Member ID"), value="12345"),
+        current_url=faulted_url,
+        config=config,
+    )
+    assert type_decision.allowed is True
+
+    click_decision = authorize(
+        ClickAction(target=_target_labeled("Search")), current_url=faulted_url, config=config
+    )
+    assert click_decision.allowed is True
+
+
+def test_shipped_allowlist_config_path_exists() -> None:
+    assert get_settings().allowlist_config_path == Path("config/allowlist.yaml")
+    assert get_settings().allowlist_config_path.is_file()
 
 
 def _target_labeled(label: str) -> TargetDescriptor:

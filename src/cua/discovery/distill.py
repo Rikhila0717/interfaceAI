@@ -176,14 +176,23 @@ def _step_from_decision(
     consequence this had: a `validation_error`-faulted replay reported `success` even though
     the confirmation screen never rendered). Target resolution, authorization, and output
     extraction were already fully real regardless of this checkpoint weakness.
+
+    The structural condition is built from the *parameterized* action, not the raw one
+    (spec EXT-3, data-model.md) — `_checkpoint_condition_for`'s `field_value_equals` branch
+    reads `action.value` directly, so a `TypeAction` bound to `{member_id}` must already carry
+    that placeholder, not the discovery-time literal, or `replay/executor.py::
+    _substitute_condition()` (which only replaces a `{name}` placeholder it finds, never a
+    bare literal) would check every subsequent replay's field value against the *original*
+    run's typed value forever, regardless of what was actually supplied for this invocation.
     """
+    parameterized_action = _parameterize_action(decision.chosen_action, bindings)
     return StepSpec(
         index=index,
-        action_template=_parameterize_action(decision.chosen_action, bindings),
+        action_template=parameterized_action,
         checkpoint=Checkpoint(
             description=decision.expected_postcondition or decision.reasoning,
             condition=_checkpoint_condition_for(
-                decision.chosen_action, decision.observation, decision.post_observation
+                parameterized_action, decision.observation, decision.post_observation
             ),
         ),
         human_confirmed_when_recorded=decision.human_confirmed,

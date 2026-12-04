@@ -1,0 +1,18 @@
+{"run_id": "trajectory-0fdac8b7", "goal": "look up member 12345 and read their current savings balance", "target_entry_point": "http://localhost:8000/", "resumed": false, "event": "discovery_started", "level": "info", "timestamp": "2026-12-04T00:49:32.536578Z"}
+{"run_id": "trajectory-0fdac8b7", "mode": "discovery", "step_index": -1, "action_kind": "navigate", "succeeded": true, "event": "action_performed", "level": "info", "timestamp": "2026-12-04T00:49:33.177509Z"}
+{"event": "HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent \"HTTP/1.1 429 Too Many Requests\""}
+{"event": "HTTP Request: POST https://api.groq.com/openai/v1/chat/completions \"HTTP/1.1 429 Too Many Requests\""}
+{"event": "Retrying request to /openai/v1/chat/completions in 7.000000 seconds"}
+{"event": "HTTP Request: POST https://api.groq.com/openai/v1/chat/completions \"HTTP/1.1 200 OK\""}
+{"run_id": "trajectory-0fdac8b7", "mode": "discovery", "step_index": 0, "action_kind": "type", "succeeded": true, "event": "action_performed", "level": "info", "timestamp": "2026-12-04T00:49:41.901282Z"}
+{"run_id": "trajectory-0fdac8b7", "step_index": 0, "action_kind": "type", "reasoning": "Enter the target member ID into the member ID textbox to prepare for lookup.", "expected_postcondition": "The textbox e5 contains the text '12345'.", "succeeded": true, "provider": "groq", "model": "openai/gpt-oss-120b", "event": "decision", "level": "info", "timestamp": "2026-12-04T00:49:41.901731Z"}
+{"event": "HTTP Request: POST https://api.groq.com/openai/v1/chat/completions \"HTTP/1.1 429 Too Many Requests\""}
+{"event": "Retrying request to /openai/v1/chat/completions in 7.000000 seconds"}
+{"event": "HTTP Request: POST https://api.groq.com/openai/v1/chat/completions \"HTTP/1.1 200 OK\""}
+{"run_id": "trajectory-0fdac8b7", "mode": "discovery", "step_index": 1, "action_kind": "click", "succeeded": true, "event": "action_performed", "level": "info", "timestamp": "2026-12-04T00:49:50.374031Z"}
+{"run_id": "trajectory-0fdac8b7", "step_index": 1, "action_kind": "click", "reasoning": "The member ID textbox already contains the target ID (12345), so clicking the Search button will perform the lookup.", "expected_postcondition": "The screen shows the member detail view with account balances, including a savings balance field", "succeeded": true, "provider": "groq", "model": "openai/gpt-oss-120b", "event": "decision", "level": "info", "timestamp": "2026-12-04T00:49:50.374401Z"}
+{"event": "HTTP Request: POST https://api.groq.com/openai/v1/chat/completions \"HTTP/1.1 429 Too Many Requests\""}
+{"event": "Retrying request to /openai/v1/chat/completions in 11.000000 seconds"}
+{"event": "HTTP Request: POST https://api.groq.com/openai/v1/chat/completions \"HTTP/1.1 200 OK\""}
+{"run_id": "trajectory-0fdac8b7", "step_index": 2, "summary": "Member 12345 is displayed and the balances table shows Savings 4,231.09 in element e25, which is the requested current savings balance.", "provider": "groq", "model": "openai/gpt-oss-120b", "event": "goal_declared_finished", "level": "info", "timestamp": "2026-12-04T00:50:02.659911Z"}
+{"run_id": "trajectory-0fdac8b7", "stop_reason": "goal_reached", "step_count": 2, "event": "discovery_finished", "level": "info", "timestamp": "2026-12-04T00:50:02.660501Z"}

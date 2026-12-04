@@ -1,0 +1,16 @@
+{"run_id": "trajectory-30747ad8", "goal": "look up member 12345 and read their current savings balance", "target_entry_point": "http://localhost:8000/", "event": "discovery_started", "level": "info", "timestamp": "2026-12-03T19:58:39.752694Z"}
+{"event": "HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent \"HTTP/1.1 503 Service Unavailable\""}
+{"event": "HTTP Request: POST https://api.groq.com/openai/v1/chat/completions \"HTTP/1.1 200 OK\""}
+{"run_id": "trajectory-30747ad8", "step_index": 0, "action_kind": "type", "reasoning": "Enter the target member ID (12345) into the member ID textbox to prepare for lookup.", "expected_postcondition": "The member ID textbox contains 12345 and the Search button remains visible.", "succeeded": true, "provider": "groq", "model": "openai/gpt-oss-120b", "event": "decision", "level": "info", "timestamp": "2026-12-03T19:58:43.740424Z"}
+{"event": "HTTP Request: POST https://api.groq.com/openai/v1/chat/completions \"HTTP/1.1 429 Too Many Requests\""}
+{"event": "Retrying request to /openai/v1/chat/completions in 17.000000 seconds"}
+{"event": "HTTP Request: POST https://api.groq.com/openai/v1/chat/completions \"HTTP/1.1 429 Too Many Requests\""}
+{"event": "Retrying request to /openai/v1/chat/completions in 1.000000 seconds"}
+{"event": "HTTP Request: POST https://api.groq.com/openai/v1/chat/completions \"HTTP/1.1 200 OK\""}
+{"run_id": "trajectory-30747ad8", "step_index": 1, "action_kind": "click", "reasoning": "The member ID textbox already contains 12345, so clicking the Search button will look up the member and display their account balances.", "expected_postcondition": "Member detail view appears showing account information, including a savings balance field.", "succeeded": true, "provider": "groq", "model": "openai/gpt-oss-120b", "event": "decision", "level": "info", "timestamp": "2026-12-03T19:59:03.557376Z"}
+{"event": "HTTP Request: POST https://api.groq.com/openai/v1/chat/completions \"HTTP/1.1 429 Too Many Requests\""}
+{"event": "Retrying request to /openai/v1/chat/completions in 10.000000 seconds"}
+{"event": "HTTP Request: POST https://api.groq.com/openai/v1/chat/completions \"HTTP/1.1 200 OK\""}
+{"run_id": "trajectory-30747ad8", "step_index": 2, "action_kind": "read", "reasoning": "The goal requires reading the member's current savings balance; element e25 shows the savings amount (4,231.09).", "expected_postcondition": "The savings balance value '4,231.09' is noted for reporting.", "succeeded": true, "provider": "groq", "model": "openai/gpt-oss-120b", "event": "decision", "level": "info", "timestamp": "2026-12-03T19:59:14.860124Z"}
+{"run_id": "trajectory-30747ad8", "step_index": 3, "state_hash": "0a9d602fe5969aed13729b453abc79ab680105c34447433b63eeba60aff7eb46", "event": "dead_end_detected", "level": "info", "timestamp": "2026-12-03T19:59:15.035084Z"}
+{"run_id": "trajectory-30747ad8", "stop_reason": "dead_end", "step_count": 3, "event": "discovery_finished", "level": "info", "timestamp": "2026-12-03T19:59:15.035292Z"}

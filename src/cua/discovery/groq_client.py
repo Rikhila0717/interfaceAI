@@ -37,6 +37,7 @@ from cua.discovery.llm_client import (
     LLMUnavailableError,
 )
 from cua.discovery.target_resolution import current_value, resolve_target, serialize_inventory
+from cua.evidence.redact import redact_inventory
 from cua.surface.protocol import (
     Action,
     ClickAction,
@@ -261,7 +262,10 @@ class GroqLLMClient:
         # signal — the accessibility-tree element inventory below is unaffected and remains
         # authoritative, exactly as it is for the Gemini path. See research.md "LLM provider
         # fallback" for the full dated account.
-        inventory = json.dumps(serialize_inventory(elements), indent=2)
+        # Redact the model-bound copy only (spec FR-029, EXT-2, research.md §3) — `elements`
+        # itself stays unredacted below for `resolve_target()`/`current_value()`.
+        redacted_inventory, _ = redact_inventory(serialize_inventory(elements))
+        inventory = json.dumps(redacted_inventory, indent=2)
 
         # Restructured into real multi-turn messages (2026-08-24), not one flattened
         # string, so Groq's automatic prefix-based prompt caching (gpt-oss models; cached

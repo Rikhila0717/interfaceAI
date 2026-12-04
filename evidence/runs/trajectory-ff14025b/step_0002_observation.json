@@ -1,0 +1,580 @@
+{
+  "run_id": "trajectory-ff14025b",
+  "step_index": 5,
+  "url": "http://localhost:8000/",
+  "elements": [
+    {
+      "frame_path": [
+        "topFrame"
+      ],
+      "role": "table",
+      "accessible_name": "MEADOWBROOK CREDIT UNION \u2014 Member Servicing Console\tOperator: teller01",
+      "bounds": {
+        "x": 0.0,
+        "y": 0.0,
+        "width": 1280.0,
+        "height": 29.0
+      },
+      "attributes": {
+        "id": "",
+        "name": "",
+        "text": "MEADOWBROOK CREDIT UNION \u2014 Member Servicing Console\tOperator: teller01",
+        "tag": "table",
+        "value": ""
+      }
+    },
+    {
+      "frame_path": [
+        "topFrame"
+      ],
+      "role": "row",
+      "accessible_name": "MEADOWBROOK CREDIT UNION \u2014 Member Servicing Console\tOperator: teller01",
+      "bounds": {
+        "x": 0.0,
+        "y": 0.0,
+        "width": 1280.0,
+        "height": 29.0
+      },
+      "attributes": {
+        "id": "",
+        "name": "",
+        "text": "MEADOWBROOK CREDIT UNION \u2014 Member Servicing Console\tOperator: teller01",
+        "tag": "tr",
+        "value": ""
+      }
+    },
+    {
+      "frame_path": [
+        "topFrame"
+      ],
+      "role": "cell",
+      "accessible_name": "MEADOWBROOK CREDIT UNION \u2014 Member Servicing Console",
+      "bounds": {
+        "x": 0.0,
+        "y": 0.0,
+        "width": 1064.1171875,
+        "height": 29.0
+      },
+      "attributes": {
+        "id": "",
+        "name": "",
+        "text": "MEADOWBROOK CREDIT UNION \u2014 Member Servicing Console",
+        "tag": "td",
+        "value": ""
+      }
+    },
+    {
+      "frame_path": [
+        "topFrame"
+      ],
+      "role": "cell",
+      "accessible_name": "Operator: teller01",
+      "bounds": {
+        "x": 1064.1171875,
+        "y": 0.0,
+        "width": 215.8828125,
+        "height": 29.0
+      },
+      "attributes": {
+        "id": "",
+        "name": "",
+        "text": "Operator: teller01",
+        "tag": "td",
+        "value": ""
+      }
+    },
+    {
+      "frame_path": [
+        "contentFrame"
+      ],
+      "role": "button",
+      "accessible_name": "Open New Sub-Account",
+      "bounds": {
+        "x": 14.0,
+        "y": 281.5,
+        "width": 159.0078125,
+        "height": 21.5
+      },
+      "attributes": {
+        "id": "",
+        "name": "",
+        "text": "",
+        "tag": "input",
+        "value": "Open New Sub-Account"
+      }
+    },
+    {
+      "frame_path": [
+        "contentFrame"
+      ],
+      "role": "table",
+      "accessible_name": "Member:\tJordan Rivera (ID 12345)",
+      "bounds": {
+        "x": 8.0,
+        "y": 79.0,
+        "width": 1264.0,
+        "height": 44.5
+      },
+      "attributes": {
+        "id": "",
+        "name": "",
+        "text": "Member:\tJordan Rivera (ID 12345)",
+        "tag": "table",
+        "value": ""
+      }
+    },
+    {
+      "frame_path": [
+        "contentFrame"
+      ],
+      "role": "table",
+      "accessible_name": "Member:\tJordan Rivera (ID 12345)",
+      "bounds": {
+        "x": 16.0,
+        "y": 87.0,
+        "width": 246.8046875,
+        "height": 28.5
+      },
+      "attributes": {
+        "id": "",
+        "name": "",
+        "text": "Member:\tJordan Rivera (ID 12345)",
+        "tag": "table",
+        "value": ""
+      }
+    },
+    {
+      "frame_path": [
+        "contentFrame"
+      ],
+      "role": "table",
+      "accessible_name": null,
+      "bounds": {
+        "x": 8.0,
+        "y": 123.5,
+        "width": 1264.0,
+        "height": 152.0
+      },
+      "attributes": {
+        "id": "",
+        "name": "",
+        "text": "",
+        "tag": "table",
+        "value": ""
+      }
+    },
+    {
+      "frame_path": [
+        "contentFrame"
+      ],
+      "role": "table",
+      "accessible_name": null,
+      "bounds": {
+        "x": 8.0,
+        "y": 275.5,
+        "width": 171.0078125,
+        "height": 33.5
+      },
+      "attributes": {
+        "id": "",
+        "name": "",
+        "text": "",
+        "tag": "table",
+        "value": ""
+      }
+    },
+    {
+      "frame_path": [
+        "contentFrame"
+      ],
+      "role": "row",
+      "accessible_name": "Member:\tJordan Rivera (ID 12345)",
+      "bounds": {
+        "x": 9.0,
+        "y": 80.0,
+        "width": 1262.0,
+        "height": 42.5
+      },
+      "attributes": {
+        "id": "",
+        "name": "",
+        "text": "Member:\tJordan Rivera (ID 12345)",
+        "tag": "tr",
+        "value": ""
+      }
+    },
+    {
+      "frame_path": [
+        "contentFrame"
+      ],
+      "role": "row",
+      "accessible_name": "Member:\tJordan Rivera (ID 12345)",
+      "bounds": {
+        "x": 18.0,
+        "y": 89.0,
+        "width": 242.8046875,
+        "height": 24.5
+      },
+      "attributes": {
+        "id": "",
+        "name": "",
+        "text": "Member:\tJordan Rivera (ID 12345)",
+        "tag": "tr",
+        "value": ""
+      }
+    },
+    {
+      "frame_path": [
+        "contentFrame"
+      ],
+      "role": "row",
+      "accessible_name": null,
+      "bounds": {
+        "x": 10.0,
+        "y": 125.5,
+        "width": 1260.0,
+        "height": 148.0
+      },
+      "attributes": {
+        "id": "",
+        "name": "",
+        "text": "",
+        "tag": "tr",
+        "value": ""
+      }
+    },
+    {
+      "frame_path": [
+        "contentFrame"
+      ],
+      "role": "row",
+      "accessible_name": null,
+      "bounds": {
+        "x": 10.0,
+        "y": 277.5,
+        "width": 167.0078125,
+        "height": 29.5
+      },
+      "attributes": {
+        "id": "",
+        "name": "",
+        "text": "",
+        "tag": "tr",
+        "value": ""
+      }
+    },
+    {
+      "frame_path": [
+        "contentFrame"
+      ],
+      "role": "cell",
+      "accessible_name": "Member:\tJordan Rivera (ID 12345)",
+      "bounds": {
+        "x": 9.0,
+        "y": 80.0,
+        "width": 1262.0,
+        "height": 42.5
+      },
+      "attributes": {
+        "id": "",
+        "name": "",
+        "text": "Member:\tJordan Rivera (ID 12345)",
+        "tag": "td",
+        "value": ""
+      }
+    },
+    {
+      "frame_path": [
+        "contentFrame"
+      ],
+      "role": "cell",
+      "accessible_name": "Member:",
+      "bounds": {
+        "x": 18.0,
+        "y": 89.0,
+        "width": 69.9609375,
+        "height": 24.5
+      },
+      "attributes": {
+        "id": "",
+        "name": "",
+        "text": "Member:",
+        "tag": "td",
+        "value": ""
+      }
+    },
+    {
+      "frame_path": [
+        "contentFrame"
+      ],
+      "role": "cell",
+      "accessible_name": "Jordan Rivera (ID 12345)",
+      "bounds": {
+        "x": 89.9609375,
+        "y": 89.0,
+        "width": 170.84375,
+        "height": 24.5
+      },
+      "attributes": {
+        "id": "",
+        "name": "",
+        "text": "Jordan Rivera (ID 12345)",
+        "tag": "td",
+        "value": ""
+      }
+    },
+    {
+      "frame_path": [
+        "contentFrame"
+      ],
+      "role": "cell",
+      "accessible_name": null,
+      "bounds": {
+        "x": 10.0,
+        "y": 125.5,
+        "width": 1260.0,
+        "height": 148.0
+      },
+      "attributes": {
+        "id": "",
+        "name": "",
+        "text": "",
+        "tag": "td",
+        "value": ""
+      }
+    },
+    {
+      "frame_path": [
+        "contentFrame"
+      ],
+      "role": "cell",
+      "accessible_name": null,
+      "bounds": {
+        "x": 10.0,
+        "y": 277.5,
+        "width": 167.0078125,
+        "height": 29.5
+      },
+      "attributes": {
+        "id": "",
+        "name": "",
+        "text": "",
+        "tag": "td",
+        "value": ""
+      }
+    },
+    {
+      "frame_path": [
+        "contentFrame",
+        "balancesFrame"
+      ],
+      "role": "table",
+      "accessible_name": "Account Type\tBalance\nSavings\t4,231.09\nChecking\t812.44",
+      "bounds": {
+        "x": 22.0,
+        "y": 137.5,
+        "width": 172.09375,
+        "height": 87.5
+      },
+      "attributes": {
+        "id": "",
+        "name": "",
+        "text": "Account Type\tBalance\nSavings\t4,231.09\nChecking\t812.44",
+        "tag": "table",
+        "value": ""
+      }
+    },
+    {
+      "frame_path": [
+        "contentFrame",
+        "balancesFrame"
+      ],
+      "role": "row",
+      "accessible_name": "Account Type\tBalance",
+      "bounds": {
+        "x": 23.0,
+        "y": 138.5,
+        "width": 170.09375,
+        "height": 28.5
+      },
+      "attributes": {
+        "id": "",
+        "name": "",
+        "text": "Account Type\tBalance",
+        "tag": "tr",
+        "value": ""
+      }
+    },
+    {
+      "frame_path": [
+        "contentFrame",
+        "balancesFrame"
+      ],
+      "role": "row",
+      "accessible_name": "Savings\t4,231.09",
+      "bounds": {
+        "x": 23.0,
+        "y": 167.0,
+        "width": 170.09375,
+        "height": 28.5
+      },
+      "attributes": {
+        "id": "",
+        "name": "",
+        "text": "Savings\t4,231.09",
+        "tag": "tr",
+        "value": ""
+      }
+    },
+    {
+      "frame_path": [
+        "contentFrame",
+        "balancesFrame"
+      ],
+      "role": "row",
+      "accessible_name": "Checking\t812.44",
+      "bounds": {
+        "x": 23.0,
+        "y": 195.5,
+        "width": 170.09375,
+        "height": 28.5
+      },
+      "attributes": {
+        "id": "",
+        "name": "",
+        "text": "Checking\t812.44",
+        "tag": "tr",
+        "value": ""
+      }
+    },
+    {
+      "frame_path": [
+        "contentFrame",
+        "balancesFrame"
+      ],
+      "role": "cell",
+      "accessible_name": "Account Type",
+      "bounds": {
+        "x": 23.0,
+        "y": 138.5,
+        "width": 104.09375,
+        "height": 28.5
+      },
+      "attributes": {
+        "id": "",
+        "name": "",
+        "text": "Account Type",
+        "tag": "td",
+        "value": ""
+      }
+    },
+    {
+      "frame_path": [
+        "contentFrame",
+        "balancesFrame"
+      ],
+      "role": "cell",
+      "accessible_name": "Balance",
+      "bounds": {
+        "x": 127.09375,
+        "y": 138.5,
+        "width": 66.0,
+        "height": 28.5
+      },
+      "attributes": {
+        "id": "",
+        "name": "",
+        "text": "Balance",
+        "tag": "td",
+        "value": ""
+      }
+    },
+    {
+      "frame_path": [
+        "contentFrame",
+        "balancesFrame"
+      ],
+      "role": "cell",
+      "accessible_name": "Savings",
+      "bounds": {
+        "x": 23.0,
+        "y": 167.0,
+        "width": 104.09375,
+        "height": 28.5
+      },
+      "attributes": {
+        "id": "",
+        "name": "",
+        "text": "Savings",
+        "tag": "td",
+        "value": ""
+      }
+    },
+    {
+      "frame_path": [
+        "contentFrame",
+        "balancesFrame"
+      ],
+      "role": "cell",
+      "accessible_name": "4,231.09",
+      "bounds": {
+        "x": 127.09375,
+        "y": 167.0,
+        "width": 66.0,
+        "height": 28.5
+      },
+      "attributes": {
+        "id": "",
+        "name": "",
+        "text": "4,231.09",
+        "tag": "td",
+        "value": ""
+      }
+    },
+    {
+      "frame_path": [
+        "contentFrame",
+        "balancesFrame"
+      ],
+      "role": "cell",
+      "accessible_name": "Checking",
+      "bounds": {
+        "x": 23.0,
+        "y": 195.5,
+        "width": 104.09375,
+        "height": 28.5
+      },
+      "attributes": {
+        "id": "",
+        "name": "",
+        "text": "Checking",
+        "tag": "td",
+        "value": ""
+      }
+    },
+    {
+      "frame_path": [
+        "contentFrame",
+        "balancesFrame"
+      ],
+      "role": "cell",
+      "accessible_name": "812.44",
+      "bounds": {
+        "x": 127.09375,
+        "y": 195.5,
+        "width": 66.0,
+        "height": 28.5
+      },
+      "attributes": {
+        "id": "",
+        "name": "",
+        "text": "812.44",
+        "tag": "td",
+        "value": ""
+      }
+    }
+  ],
+  "screenshot_ref": "evidence/runs/trajectory-ff14025b/step_0005.png",
+  "state_hash": "0a9d602fe5969aed13729b453abc79ab680105c34447433b63eeba60aff7eb46",
+  "captured_at": "2026-12-04T00:48:18.334686Z"
+}

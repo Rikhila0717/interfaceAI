@@ -100,6 +100,27 @@ def test_replay_never_imports_discovery_or_llm_client() -> None:
     )
 
 
+def test_mcp_server_package_exists_and_is_scanned() -> None:
+    """Sanity check for the scanner itself, mirroring
+    `test_replay_package_exists_and_is_scanned` above — `cua.mcp_server` (spec EXT-1) is a
+    second, independent entry point into the deterministic replay path (an assistant-
+    triggered `replay_workflow`/`get_run_report` call), so it needs the identical guarantee:
+    no path to `discovery/` or any LLM provider SDK, not just `replay/` itself."""
+    assert _cua_module_files(
+        "cua.mcp_server"
+    ), "cua.mcp_server resolved to no files — scanner is broken"
+
+
+def test_mcp_server_never_imports_discovery_or_llm_client() -> None:
+    imports = _transitive_first_party_imports("cua.mcp_server")
+    violations = _violations(imports)
+    assert not violations, (
+        "mcp_server/ must never import discovery/ or any LLM provider SDK, directly or "
+        f"transitively (Constitution Principle II; spec EXT-1). Found forbidden import(s): "
+        f"{violations}"
+    )
+
+
 def test_scanner_actually_detects_a_forbidden_import() -> None:
     """Proves the detector itself works — not just that today's `replay/` happens to be
     clean. Exercises `_violations` directly against a synthetic import set so this test

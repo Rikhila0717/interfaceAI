@@ -1,0 +1,4 @@
+{"run_id": "trajectory-e033c0c5", "goal": "look up member 12345 and read their current savings balance", "target_entry_point": "http://localhost:8000/", "event": "discovery_started", "level": "info", "timestamp": "2026-12-03T20:00:40.783995Z"}
+{"event": "HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent \"HTTP/1.1 503 Service Unavailable\""}
+{"event": "HTTP Request: POST https://api.groq.com/openai/v1/chat/completions \"HTTP/1.1 429 Too Many Requests\""}
+{"event": "Retrying request to /openai/v1/chat/completions in 17.000000 seconds"}

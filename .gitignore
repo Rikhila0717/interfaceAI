@@ -36,3 +36,19 @@ Thumbs.db
 *.swp
 .vscode/
 .idea/
+
+# Personal interview-prep / design-round materials (not project artifacts — keep off the public repo)
+docs/interview-prep-answers.md
+docs/interview-prep-guide.md
+docs/rubric-audit.md
+docs/design-brief.md
+docs/design-doc-prompt.md
+docs/design-document.md
+docs/jev-integration-sketch.md
+docs/architecture-end-to-end-guide.md
+docs/capability-api-contract.md
+docs/capability-api.openapi.yaml
+docs/design-diagrams/
+docs/Design-Round-Primer.pdf
+docs/Rikhila_InterfaceAIDesignDoc.pdf
+docs/An_introduction_to_interface.ai.pdf

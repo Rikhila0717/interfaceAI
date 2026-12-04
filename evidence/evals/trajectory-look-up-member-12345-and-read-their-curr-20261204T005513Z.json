@@ -1,0 +1,85 @@
+{
+  "goal": "look up member 12345 and read their current savings balance",
+  "target_entry_point": "http://localhost:8000/",
+  "generated_at": "2026-12-04T00:55:13.044577Z",
+  "offline": false,
+  "runs": [
+    {
+      "run_id": "trajectory-48b32244",
+      "stop_reason": "goal_reached",
+      "step_count": 2,
+      "wasted_step_count": 0,
+      "goal_reached": true
+    },
+    {
+      "run_id": "trajectory-ff14025b",
+      "stop_reason": "goal_reached",
+      "step_count": 2,
+      "wasted_step_count": 0,
+      "goal_reached": true
+    },
+    {
+      "run_id": "trajectory-08d24426",
+      "stop_reason": "goal_reached",
+      "step_count": 2,
+      "wasted_step_count": 0,
+      "goal_reached": true
+    },
+    {
+      "run_id": "trajectory-0fdac8b7",
+      "stop_reason": "goal_reached",
+      "step_count": 2,
+      "wasted_step_count": 0,
+      "goal_reached": true
+    },
+    {
+      "run_id": "trajectory-63e70a1b",
+      "stop_reason": "goal_reached",
+      "step_count": 2,
+      "wasted_step_count": 0,
+      "goal_reached": true
+    },
+    {
+      "run_id": "trajectory-d1cf576f",
+      "stop_reason": "goal_reached",
+      "step_count": 2,
+      "wasted_step_count": 0,
+      "goal_reached": true
+    },
+    {
+      "run_id": "trajectory-ec69d478",
+      "stop_reason": "goal_reached",
+      "step_count": 2,
+      "wasted_step_count": 0,
+      "goal_reached": true
+    },
+    {
+      "run_id": "trajectory-58c39dcf",
+      "stop_reason": "goal_reached",
+      "step_count": 2,
+      "wasted_step_count": 0,
+      "goal_reached": true
+    },
+    {
+      "run_id": "trajectory-e8070977",
+      "stop_reason": "goal_reached",
+      "step_count": 2,
+      "wasted_step_count": 0,
+      "goal_reached": true
+    },
+    {
+      "run_id": "trajectory-dc00911f",
+      "stop_reason": "goal_reached",
+      "step_count": 2,
+      "wasted_step_count": 0,
+      "goal_reached": true
+    }
+  ],
+  "steps_to_goal_median": 2.0,
+  "steps_to_goal_p90": 2.0,
+  "stop_reason_distribution": {
+    "goal_reached": 10
+  },
+  "goal_reached_rate": 1.0,
+  "wasted_step_total": 0
+}

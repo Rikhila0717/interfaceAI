@@ -23,7 +23,7 @@ from cua.control.lease import LeaseStore
 from cua.control.models import InterventionRequest
 from cua.evidence.redact import register_secret_value
 from cua.evidence.writer import EvidenceWriter
-from cua.policy.engine import authorize
+from cua.harness.hooks import Deny, HookChain, HookContext, build_default_hook_chain
 from cua.policy.models import AllowlistConfig
 from cua.policy.risk import classify_risk
 from cua.replay.classify import classify
@@ -211,10 +211,18 @@ def execute_step(
     policy: AllowlistConfig,
     parameters: dict[str, object],
     evidence: EvidenceWriter | None = None,
+    hook_chain: HookChain | None = None,
+    run_id: str | None = None,
 ) -> list[DriftWarning]:
     """Execute one recorded step: pre-check its target resolves unambiguously, authorize the
-    action, perform it, then verify its checkpoint. Never assumes an action worked (spec:
-    "verifies each checkpoint before proceeding, never assuming an action worked")."""
+    action via the hook chain's SAFETY gate (spec EXT-5a), perform it, then verify its
+    checkpoint. Never assumes an action worked (spec: "verifies each checkpoint before
+    proceeding, never assuming an action worked"). `hook_chain`, if given, replaces the
+    default safety/redaction/audit-log chain `replay_capability()` builds; `None` (the
+    default, used by every existing direct caller/test) builds one from `policy`/`evidence`."""
+    chain = hook_chain if hook_chain is not None else build_default_hook_chain(
+        policy=policy, evidence=evidence
+    )
     action = _substitute_parameters(step.action_template, parameters)
     observation = adapter.observe()
 
@@ -237,11 +245,15 @@ def execute_step(
                 )
             )
 
-    decision = authorize(action, current_url=observation.url, config=policy)
-    if not decision.allowed:
-        raise StepExecutionError(step.index, "action authorized", decision.reason)
+    step_context = HookContext(
+        run_id=run_id or "", mode="replay", step_index=step.index, current_url=observation.url
+    )
+    pre_decision = chain.run_pre(action, step_context)
+    if isinstance(pre_decision, Deny):
+        raise StepExecutionError(step.index, "action authorized", pre_decision.reason)
 
     result = adapter.act(action)
+    chain.run_post(action, result, step_context)
     if evidence is not None:
         evidence.write_observation_snapshot(step.index, result.post_observation)
 
@@ -375,6 +387,7 @@ def replay_capability(
     lease_store: LeaseStore | None = None,
     run_id: str | None = None,
     institution_override: InstitutionOverride | None = None,
+    hook_chain: HookChain | None = None,
 ) -> ReplayResult:
     """Deterministically replay `spec` with no LLM involved in any decision (spec User Story 2).
     Every result is exactly one of `ReplaySuccess`/`ReplayBusinessOutcome`/`ReplayHardFailure` —
@@ -383,7 +396,12 @@ def replay_capability(
     operator console (spec FR-034, User Story 4) instead of failing immediately.
     `institution_override`, if given, is merged onto `spec` first (spec FR-018, User Story 5)
     — patching only target signals and outcome detections, never the recorded step order,
-    parameters, outputs, or success condition."""
+    parameters, outputs, or success condition. `hook_chain`, if given, replaces the default
+    safety/redaction/audit-log chain (spec EXT-5a) for every step of this run; `None` (the
+    default) builds one from `policy`/`evidence`, preserving today's exact behavior."""
+    chain = hook_chain if hook_chain is not None else build_default_hook_chain(
+        policy=policy, evidence=evidence
+    )
     if institution_override is not None:
         spec = apply_override(spec, institution_override)
     validate_parameters(spec, parameters)
@@ -426,6 +444,8 @@ def replay_capability(
                         policy=policy,
                         parameters=parameters,
                         evidence=evidence,
+                        hook_chain=chain,
+                        run_id=run_id,
                     )
                 )
             except StepExecutionError as exc:

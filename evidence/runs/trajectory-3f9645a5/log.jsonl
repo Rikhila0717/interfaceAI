@@ -1,0 +1,2 @@
+{"run_id": "trajectory-3f9645a5", "goal": "look up member 12345 and read their current savings balance", "target_entry_point": "http://localhost:8000/", "resumed": false, "event": "discovery_started", "level": "info", "timestamp": "2026-12-04T00:41:29.982261Z"}
+{"run_id": "trajectory-3f9645a5", "mode": "discovery", "step_index": -1, "action_kind": "navigate", "succeeded": true, "event": "action_performed", "level": "info", "timestamp": "2026-12-04T00:41:30.489711Z"}

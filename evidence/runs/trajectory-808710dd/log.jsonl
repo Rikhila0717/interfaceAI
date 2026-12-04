@@ -1,0 +1,5 @@
+{"run_id": "trajectory-808710dd", "goal": "look up member 12345 and read their current savings balance", "target_entry_point": "http://localhost:8000/", "resumed": false, "event": "discovery_started", "level": "info", "timestamp": "2026-12-04T00:45:55.249427Z"}
+{"run_id": "trajectory-808710dd", "mode": "discovery", "step_index": -1, "action_kind": "navigate", "succeeded": true, "event": "action_performed", "level": "info", "timestamp": "2026-12-04T00:45:55.872189Z"}
+{"event": "HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent \"HTTP/1.1 429 Too Many Requests\""}
+{"event": "HTTP Request: POST https://api.groq.com/openai/v1/chat/completions \"HTTP/1.1 429 Too Many Requests\""}
+{"event": "Retrying request to /openai/v1/chat/completions in 18.000000 seconds"}

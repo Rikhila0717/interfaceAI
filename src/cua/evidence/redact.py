@@ -96,3 +96,33 @@ def redact(data: Any, *, secret_values: set[str] | frozenset[str] | None = None)
     if isinstance(data, tuple):
         return tuple(redact(item, secret_values=frozen_secrets) for item in data)
     return data
+
+
+# Only these three keys of a `serialize_inventory()` entry are ever read by a human or
+# retyped verbatim (spec EXT-2, research.md §3) — `ref`/`role`/`frame_path` are positional/
+# structural signals the model needs to refer back to an element and are never redacted, so
+# redacting them would break the model's ability to act on the very element it just read.
+_INVENTORY_REDACTABLE_KEYS = ("text", "value", "accessible_name")
+
+
+def redact_inventory(serialized: list[dict[str, Any]]) -> tuple[list[dict[str, Any]], int]:
+    """Redact the model-bound element inventory immediately before it is embedded in a
+    discovery prompt (spec FR-029, EXT-2). Operates on the already-serialized dicts
+    `discovery/target_resolution.py::serialize_inventory()` produces — never on the
+    `ObservedElement` objects themselves, which must stay unredacted for
+    `resolve_target()`/`current_value()` to keep working (research.md §3). Returns a new list
+    (the input is never mutated) plus a count of fields actually changed, which FR-031
+    requires in the run summary."""
+    redacted: list[dict[str, Any]] = []
+    count = 0
+    for entry in serialized:
+        new_entry = dict(entry)
+        for key in _INVENTORY_REDACTABLE_KEYS:
+            value = new_entry.get(key)
+            if isinstance(value, str):
+                scrubbed = redact(value)
+                if scrubbed != value:
+                    count += 1
+                new_entry[key] = scrubbed
+        redacted.append(new_entry)
+    return redacted, count

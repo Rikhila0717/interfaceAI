@@ -21,6 +21,7 @@ from google.genai import types
 from pydantic import BaseModel, ConfigDict
 
 from cua.discovery.target_resolution import current_value, resolve_target, serialize_inventory
+from cua.evidence.redact import redact_inventory
 from cua.surface.protocol import (
     Action,
     ClickAction,
@@ -244,7 +245,10 @@ class LLMClient:
         screenshot_bytes: bytes,
         history_summary: str,
     ) -> DiscoveryTurn:
-        inventory = json.dumps(serialize_inventory(elements), indent=2)
+        # Redact the model-bound copy only (spec FR-029, EXT-2, research.md §3) — `elements`
+        # itself stays unredacted below for `resolve_target()`/`current_value()`.
+        redacted_inventory, _ = redact_inventory(serialize_inventory(elements))
+        inventory = json.dumps(redacted_inventory, indent=2)
         prompt_text = (
             f"Goal: {goal}\n\n"
             f"History so far:\n{history_summary or '(nothing yet — this is the first step)'}\n\n"

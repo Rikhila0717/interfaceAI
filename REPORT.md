@@ -182,12 +182,193 @@ the run, but discovery writes evidence live *during* it — a secret typed durin
 already be flushed unredacted before distillation happens; closing this needs declaring secret
 fields before the run starts (a future `--secret-field` flag) — see Cuts.
 
+## Agent harness upgrade: declared extensions (EXT-1 through EXT-6)
+
+`specs/002-agent-harness-upgrade/` is a deliberate, beyond-assignment-scope feature, same
+category as the Groq LLM-provider fallback below — every capability it adds maps only to an
+extension ID (`EXT-1` through `EXT-6`, `EXT-5` split `a`/`b`/`c`) declared in that spec's own
+Scope note, never folded into `docs/requirements-traceability.md` as if it satisfied an `R*`/
+`N*`/`D*` row (Constitution Principle XI; re-confirmed at that spec's own plan/task-generation
+sign-off). Recorded here, not during planning, since this section records what was actually
+built:
+
+- **EXT-1 — AI assistant replays an approved workflow.** `cua mcp-serve`
+  (`src/cua/mcp_server/`): a stdio MCP server exposing `list_workflows`/`replay_workflow`/
+  `get_run_report`, approved-only, no secrets, no draft visibility, typed `busy`/`needs_human`
+  outcomes alongside the existing three `ReplayResult` shapes. A new cross-process run lock
+  (`src/cua/control/run_lock.py`) enforces "at most one browser-using run at a time" across the
+  MCP server and the CLI, not just within one process.
+- **EXT-2 — Sensitive page content scrubbed before the model sees it.**
+  `src/cua/evidence/redact.py::redact_inventory()`, called from `discovery/llm_client.py` and
+  `discovery/groq_client.py` (the real model-bound prompt) and from `discovery/loop.py` (the
+  `FR-031` redacted-field count); see Safety's Known gap above for the one thing it does
+  *not* close.
+- **EXT-3 — Reusable workflows with declared inputs.** `cua discover --bind`/
+  `--bindings-file` (`src/cua/cli/main.py::ParameterBinding`/`_resolve_bindings`), wired into
+  `distill()`'s existing (previously CLI-unreachable) `input_parameters`/`parameter_bindings`
+  arguments. Writing its integration test surfaced and fixed a real, pre-existing
+  `discovery/distill.py` bug — see Cuts.
+- **EXT-4 — Reliability measured across UI variations, without a model.**
+  `cua eval reliability` (`src/cua/evals/reliability.py`) — see the dedicated section below.
+- **EXT-5a — Hooks guard every action.** `src/cua/harness/hooks.py`'s `HookChain` plus three
+  built-in hooks (`SafetyHook`/`RedactionHook`/`AuditLogHook`), thin delegations to the
+  existing `authorize()`/`redact()`/audit-log writer — zero duplicated logic. Wired once into
+  `discovery/loop.py` and `replay/executor.py`'s existing call sites; a future hook needs only
+  `HookChain.register()`, never another edit to either loop.
+- **EXT-5b — Killed discovery resumes without repeating work.**
+  `src/cua/discovery/checkpoint.py`'s `DiscoveryCheckpoint` (atomic write, redact-before-write)
+  plus `cua discover --resume RUN_ID`. A live-state mismatch on resume raises a human-decision
+  request through the existing `LeaseStore`/`InterventionRequest` path, never a guess.
+- **EXT-5c — Trajectory evaluator with a measured, honestly-reported baseline.**
+  `cua eval trajectory` (`src/cua/evals/trajectory.py`) — see the dedicated section below.
+- **EXT-6 — Step-level traces exportable for external tracing tools (P3, optional).**
+  `src/cua/observability/otel_export.py`'s `TraceExporter` — off by default, `opentelemetry`
+  imported only when enabled, OpenTelemetry GenAI semantic-convention attributes, every
+  attribute redacted. Independently testable and built to spec; wiring its span context
+  managers around a real `cua discover`/`cua replay` run is a documented extension point, not
+  built now — see Cuts.
+
+## Agent harness upgrade: trajectory evaluation (EXT-5c, FR-025/027/028)
+
+A step-sequence-scoring trajectory evaluator (`src/cua/evals/trajectory.py`, `cua eval
+trajectory`) measures discovery by its *path*, not just its ending: steps-to-goal median/p90,
+stop-reason distribution, goal-reached rate, and a wasted-step count (repeated
+`(action.kind, target signal)`, or no observable `state_hash` change). As FR-027 requires, a
+baseline was captured against the pre-change codebase (before `harness/hooks.py` was wired into
+`discovery/loop.py` and before `discovery/checkpoint.py` landed), and a second, identical
+(goal/target/N) run was captured after both landed — same goal, same target, same `--runs 10`,
+real Gemini+Groq provider chain both times, no `--offline`.
+
+- **Before** (pre-hooks, pre-checkpoint):
+  `evidence/evals/trajectory-look-up-member-12345-and-read-their-curr-20261203T200439Z.{json,md}`
+  — `goal_reached_rate=0.80` (8/10), `steps_to_goal_median=2.0`, `steps_to_goal_p90=2.0`,
+  `wasted_step_total=2`, `stop_reason_distribution={goal_reached: 8, dead_end: 2}`.
+- **After** (post-hooks, post-checkpoint):
+  `evidence/evals/trajectory-look-up-member-12345-and-read-their-curr-20261204T005513Z.{json,md}`
+  — `goal_reached_rate=1.00` (10/10), `steps_to_goal_median=2.0`, `steps_to_goal_p90=2.0`,
+  `wasted_step_total=0`, `stop_reason_distribution={goal_reached: 10}`.
+
+**Honest reading (FR-028)**: every metric held steady or improved; none regressed. Reporting
+this as a *caused* improvement would overclaim — the hook chain and checkpoint writes are
+bookkeeping wrapped around actions the model already decided to take (an ascending-priority
+`pre()`/`post()` call around each action, and a redact-then-atomic-write after each completed
+step); neither changes what the model is shown or how a decision gets made, so neither has a
+plausible causal path to a *better* decision. The two `dead_end` runs in the "before" sample are
+far more likely explained by ordinary run-to-run model nondeterminism (both runs used the live
+Gemini/Groq chain, not a fixed seed) than by anything the hook/checkpoint work removed. What this
+comparison *does* establish, which is what FR-027/FR-028 actually ask for: the hook chain and
+checkpoint writes added no measurable overhead-driven degradation to steps-to-goal or wasted
+steps — the two P1 safety/resilience additions (EXT-5a, EXT-5b) did not cost anything on the one
+axis this evaluator exists to catch a regression on.
+
+## Agent harness upgrade: reliability measurement (EXT-4, FR-035-039)
+
+A model-free `cua eval reliability` command (`src/cua/evals/reliability.py`) replays a chosen
+set of already-*approved* `CapabilitySpec`s against a chosen set of named `UIVariation`s —
+each an `InstitutionOverride` name, a `mock_target.faults.FaultKind` name, or both combined
+(`institution:fault`) — repeated N times, with no LLM and no discovery in the loop
+(Constitution II: this module imports only `replay/`/`mock_target/`/`artifact/`). A
+`FaultKind` variation is scoped by appending `?fault=` to the entry step's URL, reusing the
+mock server's own existing session-cookie convention rather than inventing a second
+fault-injection path.
+
+**Decision, recorded per the brief's "make a decision and say why" instruction**: the
+measured `overall_success_rate` is `(success + business_outcome) / total`, not
+`success / total` alone. A `ReplayBusinessOutcome` is a classified, correctly-detected
+resolution (e.g. "no such member") — exactly as legitimate an outcome as `ReplaySuccess` in
+every other place this codebase's `ReplayResult` three-way classification is used
+(Constitution VI: never conflate a classified outcome with an actual failure). Counting it
+against reliability would make a workflow's measured reliability look artificially worse for
+variations *designed* to trigger an expected business outcome rather than a crash. Only
+`ReplayHardFailure` counts against the measured rate — the one outcome that genuinely means
+"this UI variation broke something."
+
+**Two real, live findings from exercising this against the actual committed artifacts and
+the shipped `config/allowlist.yaml` (T057, `quickstart.md` run end to end)**:
+
+1. Running `cua eval reliability --workflow lookup-member-balance --variation variant_b`
+   against a mock server actually serving `variant_a` (the committed artifact's recorded
+   institution) correctly produces a hard failure for the `variant_b` variation — not a bug,
+   but the cross-institution limitation already documented above (`InstitutionOverride`
+   cannot patch `NavigateAction.url`, so a second institution must be served on the same
+   host:port as the first) surfacing exactly where it should: as a measured,
+   honestly-reported reliability gap, not a silently-skipped variation.
+   `tests/integration/test_reliability_against_variants.py` exercises the
+   construction-and-apply *path* for an institution-named variation with a deliberately no-op
+   override (isolating the plumbing from this separately-documented, separately-accepted
+   limitation).
+2. A genuine bug, found and fixed: `config/allowlist.yaml`'s bare frameset entry
+   (`"http://localhost:8000/"`) is an *exact* fnmatch pattern — it does not match the
+   `?fault=<kind>`-suffixed destination a `FaultKind` variation navigates to, and since this
+   is a `<frameset>` app whose top-level `current_url` never changes once loaded (see Safety
+   above), *every* action for the rest of that session — not just the first navigate — was
+   being checked against that same query-stringed destination and refused. `cua eval
+   reliability --variation <any FaultKind>` against the real, shipped allowlist hard-failed
+   every single replay before this fix, regardless of which fault was named. Fixed by adding
+   two new entries (`"http://localhost:8000/*fault=*"` / the `127.0.0.1` equivalent) with the
+   same full action set as the bare entry, not navigate-only — confirmed live:
+   `cua eval reliability --workflow lookup-member-balance --variation validation_error
+   --variation no_such_member --repeats 2` now correctly reports `validation_error` (a no-op
+   for this workflow) succeeding both repeats and `no_such_member` hard-failing both (this
+   artifact declares no matching `known_outcome`), `overall_success_rate=0.50`.
+
 ## Cuts
 
 
 - **Discovery-time secret redaction is not yet proactive** — see Safety's Known gap. The
   redaction pipeline itself already supports registering a value the moment it's known; what's
   missing is a way to declare a secret field *before* a run starts rather than after.
+  **Status after the agent-harness upgrade's EXT-2 (pre-model redaction,
+  `src/cua/evidence/redact.py::redact_inventory()`, `src/cua/discovery/loop.py`)**: still open,
+  recorded here per that feature's spec instruction to state the outcome either way
+  (research.md §3's "Secret-field-declared-before-discovery gap"). EXT-2 scrubs the
+  *model-bound* element inventory (and resent reasoning history) through the same
+  pattern/registered-secret rules `redact()` already applies everywhere else — it runs
+  unconditionally on every step, regardless of whether a field will later be declared an input
+  parameter at all, so it provides no new mechanism for pre-declaring a field as secret before
+  a run starts. The two gaps are orthogonal: this one is about what gets *persisted* to
+  evidence/artifacts before a binding exists; EXT-2 is about what gets *sent to the model*
+  during the run. Closing EXT-2 did not, and could not, close this one.
+- **`discovery/distill.py` built a step's checkpoint from the pre-parameterization action**
+  (pre-existing bug, predates the agent-harness upgrade; found and fixed while writing EXT-3's
+  integration test, `tests/integration/test_parameter_bindings_replay.py`). A `TypeAction`
+  bound to `{member_id}` still got a `field_value_equals` checkpoint carrying the
+  discovery-time literal (e.g. `"12345"`) — since `replay/executor.py::_substitute_condition()`
+  only replaces a `{name}` placeholder it finds, never a bare literal, every subsequent replay
+  with a *different* bound value would have kept checking the field against the *original*
+  run's typed value forever, hard-failing. Fixed: `_step_from_decision()` now builds the
+  checkpoint from the already-parameterized action.
+- **A bound workflow's *later* steps can still auto-derive a checkpoint that doesn't
+  generalize across different bound values** — found running `specs/002-agent-harness-upgrade/
+  quickstart.md`'s EXT-3 scenario live end to end (T057), a narrower, structural residual of
+  the bug above, not fully closed by that fix. The fix above makes the *typed field's own*
+  `field_value_equals` checkpoint correctly parameter-aware. But the very next step (e.g. a
+  "Search" click) gets its checkpoint auto-derived from `_distinctive_new_text()` — the
+  longest element text present after the action but absent before it — and for a lookup-by-ID
+  goal, that text is typically the *looked-up record's own data* (e.g. `"Member:\tJordan
+  Rivera (ID 12345)"`), not a structural, parameter-invariant signal. Replaying the same
+  artifact with `member_id=67890` lands on a page whose distinctive text is `"Casey Nguyen"`,
+  not `"Jordan Rivera"` — the checkpoint never matches, and since the artifact declares no
+  matching `known_outcome`, this escalates to a human (`unrecoverable_condition`), not a hard
+  failure or a silent misreport. Not patched here: substring-replacing the bound literal
+  inside the derived text (e.g. `"...ID {member_id}"`) would still leave the *name* portion
+  record-specific, so it wouldn't actually generalize — the real fix needs a
+  structural-vs-business-data distinction in checkpoint-signal selection, which is a
+  meaningfully larger change than this phase's scope. Confirmed live: `tests/integration/
+  test_parameter_bindings_replay.py` already works around exactly this by hand-crafting a
+  genuinely generic observation marker (`"Member:"` alone, not the full record) rather than
+  letting a real discovery run supply the distinctive text — that test proves the *binding
+  plumbing* (action parameterization, `{name}` substitution, secret env-var resolution) is
+  correct; it does not claim every auto-derived checkpoint generalizes. `quickstart.md`'s EXT-3
+  section is updated to describe this honestly rather than imply unconditional success.
+- **EXT-6's trace export is built but not wired into `cua discover`/`cua replay`** — a
+  deliberate scope boundary, not an oversight: this P3/optional story's task list names only
+  `src/cua/observability/otel_export.py` as a touched file (plan.md's Project Structure
+  agrees), and the module is fully real and independently testable
+  (`tests/unit/test_otel_export.py`) as specified. Wiring its `run_span`/`step_span`/
+  `model_call_span` context managers around a real discovery/replay run — so a real run
+  actually emits OTLP spans end to end — is the natural next step, left for whenever EXT-6 is
+  actually needed by an operator (it is off by default either way).
 - **`InstitutionOverride` cannot patch a step's literal `NavigateAction.url`** — only target
   signals, outcome detections, and (as of this phase) checkpoints/success condition. A
   second-institution replay must therefore serve the same routes on the same host:port as the

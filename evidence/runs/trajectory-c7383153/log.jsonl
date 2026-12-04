@@ -1,0 +1,14 @@
+{"run_id": "trajectory-c7383153", "goal": "look up member 12345 and read their current savings balance", "target_entry_point": "http://localhost:8000/", "event": "discovery_started", "level": "info", "timestamp": "2026-12-03T20:00:01.525903Z"}
+{"event": "HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent \"HTTP/1.1 503 Service Unavailable\""}
+{"event": "HTTP Request: POST https://api.groq.com/openai/v1/chat/completions \"HTTP/1.1 429 Too Many Requests\""}
+{"event": "Retrying request to /openai/v1/chat/completions in 4.000000 seconds"}
+{"event": "HTTP Request: POST https://api.groq.com/openai/v1/chat/completions \"HTTP/1.1 429 Too Many Requests\""}
+{"event": "Retrying request to /openai/v1/chat/completions in 1.000000 seconds"}
+{"event": "HTTP Request: POST https://api.groq.com/openai/v1/chat/completions \"HTTP/1.1 200 OK\""}
+{"run_id": "trajectory-c7383153", "step_index": 0, "action_kind": "type", "reasoning": "Enter the member ID 12345 into the search textbox to look up the member's account.", "expected_postcondition": "The textbox e5 contains the text '12345'.", "succeeded": true, "provider": "groq", "model": "openai/gpt-oss-120b", "event": "decision", "level": "info", "timestamp": "2026-12-03T20:00:10.448592Z"}
+{"event": "HTTP Request: POST https://api.groq.com/openai/v1/chat/completions \"HTTP/1.1 429 Too Many Requests\""}
+{"event": "Retrying request to /openai/v1/chat/completions in 2.000000 seconds"}
+{"event": "HTTP Request: POST https://api.groq.com/openai/v1/chat/completions \"HTTP/1.1 200 OK\""}
+{"run_id": "trajectory-c7383153", "step_index": 1, "action_kind": "click", "reasoning": "The member ID is already entered in the textbox; clicking Search will look up the member's account and display balances.", "expected_postcondition": "The page shows the member detail view including the current savings balance", "succeeded": true, "provider": "groq", "model": "openai/gpt-oss-120b", "event": "decision", "level": "info", "timestamp": "2026-12-03T20:00:13.671105Z"}
+{"event": "HTTP Request: POST https://api.groq.com/openai/v1/chat/completions \"HTTP/1.1 429 Too Many Requests\""}
+{"event": "Retrying request to /openai/v1/chat/completions in 24.000000 seconds"}
